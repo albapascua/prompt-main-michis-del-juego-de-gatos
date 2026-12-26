@@ -65,3 +65,13 @@ Primer prototipo del modo tycoon. Se entra por el arco del final de la calle. De
 - `valle3d.js` es el escenario, el HUD y la tienda. Prueba dentro del juego: `node pruebas/valle.js`.
 - Las monedas del valle son aparte de las de la historia. El progreso se guarda en la misma partida (`valle`), y las partidas antiguas cargan sin él.
 - Con amigos no se puede entrar todavía. No hay producción con el juego cerrado.
+
+## Android (`android/`)
+
+Envoltorio mínimo: una pantalla con un WebView que carga el juego desde los archivos de la propia aplicación, sin red y sin dependencias. El juego se copia desde la raíz al construir, no hay dos copias.
+
+Construir una APK de prueba (hace falta el SDK de Android, con `ANDROID_HOME` apuntando a él, y Java 17 o superior):
+
+    cd android && gradle assembleDebug
+
+Sale en `android/app/build/outputs/apk/debug/app-debug.apk`. Es una compilación de depuración: sirve para instalarla a mano en un teléfono, no para Google Play. Para la tienda faltan la firma propia, el formato AAB, el icono definitivo y la ficha.

@@ -1,0 +1,19 @@
+// Envoltorio de Android: una sola pantalla con un WebView que carga el juego web tal cual.
+plugins { id 'com.android.application' }
+
+// El juego vive en la raíz del repositorio; aquí solo se copia al construir, para no tener dos copias.
+def web = layout.buildDirectory.dir('web')
+tasks.register('copiaJuego', Copy) {
+    from(rootProject.projectDir.parentFile) { include 'index.html', '*.js', 'fuentes.css', 'fuentes/**', 'vendor/**' }
+    into web.map { it.dir('juego') }
+}
+
+android {
+    namespace 'com.catopiaworld.game'
+    compileSdk 35
+    defaultConfig { applicationId 'com.catopiaworld.game'; minSdk 24; targetSdk 35; versionCode 1; versionName '0.1-prueba' }
+    sourceSets { main { assets.srcDirs += [web] } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    buildTypes { release { minifyEnabled false } }
+}
+preBuild.dependsOn 'copiaJuego'
