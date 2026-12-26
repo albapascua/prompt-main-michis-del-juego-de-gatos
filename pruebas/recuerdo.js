@@ -1,0 +1,23 @@
+// Comprueba el homenaje: Trapito en la rama, Carbón en el tejado, sus escenas y sus páginas del cuaderno.
+const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path');
+const R = path.join(__dirname, '..');
+(async () => { const srv = http.createServer((q, r) => { const u = q.url.split('?')[0], f = path.join(R, u === '/' ? 'index.html' : u); fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); } else { r.writeHead(200, { 'content-type': f.endsWith('.html') ? 'text/html' : 'text/javascript' }); r.end(d); } }); }).listen(0);
+  const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  const p = await (await b.newContext({ viewport: { width: 1280, height: 720 } })).newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
+  await p.route('**/three.min.js', r => r.fulfill({ path: R + '/node_modules/three/build/three.min.js' }));
+  await p.goto(`http://localhost:${srv.address().port}/`); await p.waitForFunction(() => window.__obra && !document.querySelector('#menu').classList.contains('oculto'), null, { timeout: 120000 });
+  await p.evaluate(() => { localStorage.clear(); capasDePelo(3); __obra.R.shadowMap.enabled = false; });
+  fs.mkdirSync(R + '/pruebas/capturas', { recursive: true }); await p.screenshot({ path: R + '/pruebas/capturas/recuerdo_menu.png', timeout: 120000 });
+  await p.click('#b1'); await p.waitForFunction(() => __obra.Escena.activa, null, { timeout: 60000 });
+  const salta = async () => { for (let i = 0; i < 10; i++) { await p.evaluate(() => __obra.Escena.salta()); await p.waitForTimeout(500); } };
+  await p.evaluate(() => { __obra.Escena.salta(); __obra.pon({ arb: 1, hue: 7, hor: 1 }); }); await salta();
+  await p.evaluate(() => { __obra.simula(3); __obra.Escena.pon(GUION.trapito); }); await p.waitForTimeout(5000);
+  console.log('trapito', JSON.stringify(await p.evaluate(() => ({ visible: __obra.recuerdos.trapito.visible, escena: __obra.Escena.activa, texto: document.querySelector('#diat').textContent }))));
+  await p.screenshot({ path: R + '/pruebas/capturas/recuerdo_trapito.png', timeout: 120000 });
+  await p.evaluate(() => { __obra.Escena.salta(); __obra.pon({ luz: 1 }); }); await salta();
+  await p.evaluate(() => { __obra.simula(14); __obra.Escena.pon(GUION.carbon); }); await p.waitForTimeout(2500);
+  console.log('carbon', JSON.stringify(await p.evaluate(() => { const r = __obra.recuerdos; return { visible: r.carbon.visible, opacidad: +r.negro.opacity.toFixed(2), sitios: r.sitios, texto: document.querySelector('#diat').textContent }; })));
+  await p.screenshot({ path: R + '/pruebas/capturas/recuerdo_carbon.png', timeout: 120000 });
+  await salta(); await p.click('#cub'); await p.waitForTimeout(400);
+  console.log('cuaderno', JSON.stringify(await p.evaluate(() => [...document.querySelectorAll('#cuat b')].map(b => b.textContent))));
+  console.log(errs.length ? errs.join('|') : 'sin errores'); await b.close(); srv.close(); })();

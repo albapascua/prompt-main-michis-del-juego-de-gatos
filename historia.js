@@ -47,6 +47,16 @@ const GUION = {
     { p: 'muro', q: 'Kira', x: 'Entonces no fue un accidente.' },
     { p: 'arbol', q: 'Esponjita', x: '¿Quién apaga algo que da calor a todos?' },
   ],
+  trapito: [
+    { p: 'rama', q: '', x: 'En la rama que ha reverdecido duerme una gatita de tres colores, envuelta en un trapito blanco.' },
+    { p: 'rama', q: 'Esponjita', x: '¿Quién es? No se despierta, pero ronronea.' },
+    { p: 'rama', q: 'Kira', x: 'Dejadla dormir. El Árbol guarda a los que llegaron tarde al calor… y aun así lo encontraron.' },
+  ],
+  carbon: [
+    { p: 'tejado', q: '', x: 'Con las farolas encendidas, algo se recorta en lo alto de un tejado: un gato negro con dos lunas ámbar por ojos.' },
+    { p: 'tejado', q: 'Octavia', x: '¿Y ese? Ni baja a por comida. Qué raro.' },
+    { p: 'tejado', q: 'Kira', x: 'Es de los que salen a ver mundo. No está perdido: sabe que aquí tiene la puerta abierta.' },
+  ],
   fiesta: [
     { p: 'arbol', q: '', x: 'Con toda la calle ronroneando a la vez, el Árbol responde.' },
     { p: 'lejos', q: '', x: 'Una raíz nueva se estira hacia el mar. Señala una isla cubierta de árboles.' },
@@ -64,6 +74,8 @@ const CUADERNO = [
   [s => s.hor > 0, 'Cristal del Hogar', 'El primero de siete. Despertó con el calor de una hornada. Faltan seis, y alguien se los llevó.'],
   [s => s.men, 'El mensaje del muro', '«Lo apagamos nosotros. Perdonadnos. Era la única manera de…» El final está borrado a arañazos.'],
   [s => s.gat > 3, 'Miga', 'Vivía sola en una caja del callejón. Ahora duerme en la camita del obrador.'],
+  [s => s.hor > 0, 'Trapito', 'Llegó de un garaje oscuro, pequeña y con frío. Tuvo pocos días, pero todos fueron de manta, baño tibio y manos que la querían. El Árbol la guarda dormida en su rama más baja, y cada cristal que despierta le calienta un poco más el sueño.'],
+  [s => s.luz, 'Carbón', 'Negro como la noche, con dos lunas ámbar por ojos. Un día salió a recorrer los tejados del mundo y todavía no ha terminado. A veces se le ve de lejos, cuando se encienden las farolas. En esta calle siempre hay un cuenco lleno y una puerta abierta para él.'],
   [s => s.fie, 'La raíz que señala', 'En la Noche del ronroneo, una raíz nueva creció hacia el mar. Apunta al Bosque Bigotes.'],
 ];
 

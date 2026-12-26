@@ -92,6 +92,7 @@ body.cine:before,body.cine:after{content:"";position:fixed;left:0;right:0;height
 #palo{background:#f7ead355;border:2px dashed var(--papel)}
 h1,.sub,#fin h2,#horn h2,#aviso{text-shadow:0 3px 0 var(--tinta),0 0 18px #472b1c88}.sub{color:#ffe9b0;text-shadow:0 2px 0 var(--tinta),0 0 10px #472b1c}.eok{text-shadow:0 1px 0 var(--tinta),0 0 8px #472b1c}.eok b{color:#ffd77a}#hc{border:0;border-radius:12px;outline:3px dashed var(--papel);outline-offset:4px}
 #mon,#cri,#cuenta{font-variant-numeric:tabular-nums}
+.ded{margin:6px 0 0;text-align:center;font-size:14px;font-style:italic;color:#fff3df;text-shadow:0 1px 0 var(--tinta),0 0 8px #472b1c}
 @keyframes cose{from{transform:translateY(10px) scale(.97);opacity:0}to{transform:none;opacity:1}}#dia:not(.oculto),#cua:not(.oculto)>div{animation:cose .22s ease-out}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
@@ -103,14 +104,14 @@ h1,.sub,#fin h2,#horn h2,#aviso{text-shadow:0 3px 0 var(--tinta),0 0 18px #472b1
 <div id="aviso" aria-live="polite"></div><div id="pista" class="oculto"></div>
 <div id="toques" class="oculto"><div id="palo"><i></i></div><button class="tb" id="ta">…</button><button class="tb" id="tm">Miau</button><button class="tb" id="ts">Salta</button><button class="tb" id="tz">Zarpa</button></div>
 <div id="horn" class="oculto"><h2 id="ht"></h2><p id="hs"></p><canvas id="hc" width="640" height="440"></canvas><small id="hk"></small></div>
-<div id="menu" class="oculto"><div><h1>Catopia World</h1><p class="sub">El misterio del Árbol de la Vida Felina</p><p class="eok"><b>E</b>sponjita, <b>O</b>ctavia y <b>K</b>ira, los gatos de <b>EOK</b></p></div><div class="abajo"><div class="gatos" id="lista"></div><div class="fila"><button class="boton" id="b1">Empezar la aventura</button><button class="boton b oculto" id="b0">Empezar de nuevo</button><button class="boton b" id="b4">Con amigos</button></div><div class="teclas" id="teclas"></div></div></div>
+<div id="menu" class="oculto"><div><h1>Catopia World</h1><p class="sub">El misterio del Árbol de la Vida Felina</p><p class="eok"><b>E</b>sponjita, <b>O</b>ctavia y <b>K</b>ira, los gatos de <b>EOK</b></p><p class="ded">Para Carbón y Trapito, que nos enseñaron a hacer las cosas con mimo.</p></div><div class="abajo"><div class="gatos" id="lista"></div><div class="fila"><button class="boton" id="b1">Empezar la aventura</button><button class="boton b oculto" id="b0">Empezar de nuevo</button><button class="boton b" id="b4">Con amigos</button></div><div class="teclas" id="teclas"></div></div></div>
 <div id="dia" class="oculto" role="dialog" aria-live="polite"><b id="diaq"></b><p id="diat"></p><div class="diab"><button id="dias">Saltar</button><button id="dian">Seguir</button></div></div>
 <div id="cua" class="oculto" role="dialog" aria-label="Cuaderno de huellas"><div><h2>Cuaderno de huellas</h2><div id="cuat"></div><button id="cuax">Cerrar</button></div></div>
 <div id="fin" class="oculto"><div><h2>¡La calle ronronea!</h2><p id="finp"></p></div><div class="fila"><button class="boton" id="f1">Seguir jugando</button><button class="boton b" id="f2">Volver al menú</button></div></div>
 <div id="esq"><button id="son" aria-label="Sonido"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z"/><path id="ond" d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg></button><button id="sal" class="oculto" aria-label="Volver al menú"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <div id="carga"><h1>Catopia World</h1><p id="cp">Encendiendo el horno…</p></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-<script src="gatos.js"></script><script src="michi.js"></script><script src="piezas.js"></script><script src="calle.js"></script><script src="sonido.js"></script><script src="horno.js"></script><script src="arbol.js"></script><script src="historia.js"></script><script src="vida.js"></script><script>
+<script src="gatos.js"></script><script src="michi.js"></script><script src="piezas.js"></script><script src="calle.js"></script><script src="sonido.js"></script><script src="horno.js"></script><script src="arbol.js"></script><script src="historia.js"></script><script src="recuerdo.js"></script><script src="vida.js"></script><script>
 (async () => { try { await Promise.race([document.fonts.load('700 40px Grandstander'), new Promise(s => setTimeout(s, 2500))]); } catch (_) { } const s = document.createElement('script'); s.src = 'juego.js'; document.body.append(s); })();
 </script>
 </body></html>
