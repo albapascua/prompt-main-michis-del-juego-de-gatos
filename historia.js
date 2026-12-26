@@ -98,6 +98,6 @@ const Escena = (() => {
 const Guardado = {
   K: 'catopia-partida',
   lee() { try { const d = JSON.parse(localStorage.getItem(this.K)); return d && d.v === 1 && d.s && typeof d.s === 'object' ? d : null; } catch (_) { return null; } },
-  pon(s, eleg) { try { localStorage.setItem(this.K, JSON.stringify({ v: 1, s, eleg, t: Date.now() })); } catch (_) { } },
+  pon(s, eleg, mas) { try { localStorage.setItem(this.K, JSON.stringify({ v: 1, s, eleg, t: Date.now(), ...mas })); } catch (_) { } },
   borra() { try { localStorage.removeItem(this.K); } catch (_) { } },
 };

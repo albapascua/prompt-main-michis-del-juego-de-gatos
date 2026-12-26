@@ -40,3 +40,9 @@ La prueba da por hechos el minijuego del horno, las entregas y los pasos de Miga
 ## Estado
 
 Hecha la Fase 1 (misiones 1 a 8 de Isla Central). Pendiente: el resto de regiones, construcción, materiales, gatos trabajadores y colección.
+
+## Gatos con vida propia (`vida.js`)
+
+Kira, Octavia, Esponjita y Miga deciden solos qué hacer según cinco necesidades (sueño, hambre, juego, curiosidad y mimos) y su carácter. Juegan al pilla-pilla, duermen juntos, hacen carreras, se enfadan si les das un zarpazo y recuerdan tus mimos. El cariño y los recuerdos se guardan con la partida y se ven en el cuaderno.
+
+Prueba: `node pruebas/vida.js` simula ocho minutos de calle y comprueba variedad de actividades, límites del mapa, relaciones y guardado.

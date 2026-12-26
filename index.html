@@ -68,7 +68,7 @@ body.cine:before,body.cine:after{content:"";position:fixed;left:0;right:0;height
 .diab{display:flex;justify-content:space-between;gap:10px;margin-top:10px}.diab button{min-height:44px;padding:0 18px;border-radius:12px;font:400 17px "Lilita One",sans-serif}#dias{background:#2b1d331a}#dian{background:var(--tinta);color:var(--papel)}
 #cua{position:fixed;inset:0;z-index:6;background:#2b1d33b3;display:grid;place-items:center;padding:calc(14px + var(--sa)) 14px calc(14px + var(--sb))}
 #cua>div{width:min(560px,100%);max-height:100%;overflow:auto;background:var(--papel);color:var(--tinta);border-radius:18px;padding:16px 18px}
-#cua h2{margin:0 0 10px;font-size:28px}#cuat{display:grid;gap:11px;font-size:16px}#cuat b{font:400 18px "Lilita One",sans-serif;color:#8f3a1f}#cuat p{margin:2px 0 0;line-height:1.4}
+#cua h2{margin:0 0 10px;font-size:28px}#cuat{display:grid;gap:11px;font-size:16px}#cuat b{font:400 18px "Lilita One",sans-serif;color:#8f3a1f}#cuat p{margin:2px 0 0;line-height:1.4}#cuat .gt{border-top:2px solid #2b1d3322;padding-top:9px}#cuat .gt b{color:#b0456a}
 #cuax{margin-top:14px;min-height:44px;padding:0 20px;border-radius:12px;background:var(--tinta);color:var(--papel);font:400 17px "Lilita One",sans-serif}
 @media(max-width:640px){.sub{font-size:15px}.eok{font-size:14px}.eok b{font-size:17px}#diat{font-size:16px}#dia{padding:12px 14px 10px}}
 </style></head><body>
@@ -87,7 +87,7 @@ body.cine:before,body.cine:after{content:"";position:fixed;left:0;right:0;height
 <div id="esq"><button id="son" aria-label="Sonido"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z"/><path id="ond" d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg></button><button id="sal" class="oculto" aria-label="Volver al menú"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <div id="carga"><h1>Catopia World</h1><p id="cp">Encendiendo el horno…</p></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-<script src="gatos.js"></script><script src="michi.js"></script><script src="piezas.js"></script><script src="calle.js"></script><script src="sonido.js"></script><script src="horno.js"></script><script src="arbol.js"></script><script src="historia.js"></script><script>
+<script src="gatos.js"></script><script src="michi.js"></script><script src="piezas.js"></script><script src="calle.js"></script><script src="sonido.js"></script><script src="horno.js"></script><script src="arbol.js"></script><script src="historia.js"></script><script src="vida.js"></script><script>
 (async () => { try { await Promise.race([document.fonts.load('400 40px "Lilita One"'), new Promise(s => setTimeout(s, 2500))]); } catch (_) { } const s = document.createElement('script'); s.src = 'juego.js'; document.body.append(s); })();
 </script>
 </body></html>
