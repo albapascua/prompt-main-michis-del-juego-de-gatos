@@ -50,3 +50,9 @@ Prueba: `node pruebas/vida.js` simula ocho minutos de calle y comprueba variedad
 ## Homenaje (`recuerdo.js`)
 
 Trapito duerme en la rama más baja del Árbol desde que despierta el primer cristal, y Carbón se deja ver en los tejados cuando se encienden las farolas. Cada uno tiene su escena y su página en el cuaderno. Prueba: `node pruebas/recuerdo.js`.
+
+## Sin conexión y licencias
+
+El juego no pide nada a internet: three.js está en `vendor/` (licencia MIT, ver `vendor/three-LICENSE.txt`) y las fuentes Unbounded, Manrope y Grandstander en `fuentes/` (SIL Open Font License). Es el primer paso para empaquetarlo en Android y PC; el plan está en `docs/PLATAFORMAS.md`.
+
+La interfaz sigue el sistema de diseño «Noche de cristal»: sus colores, radios y fuentes son las variables del bloque final de estilos de `index.html`.

@@ -30,7 +30,7 @@ const srv = http.createServer((q, r) => { const f = path.join(DIR, q.url === '/'
   await ev(() => __obra.hecho('hor', 'v', 3)); await A(0.5); await p.waitForTimeout(2700); log('cristal escena:', await p.textContent('#diat'), '| cri:', await p.textContent('#cri'));
   await A(3); await shot('08cristal'); await p.waitForTimeout(400); await ev(() => __obra.Escena.sig()); await A(3); await shot('09arbolVerde'); await pasaEscena();
   await ev(() => __obra.hecho('hor', 'a', 3)); log('M4:', await p.textContent('#lt'), '|', await p.textContent('#lista2'));
-  await ev(() => { __obra.hecho('dar', 'candil', 'v', 13); }); await A(1); log('luz', await ev(() => __obra.S.luz), await p.textContent('#lista2'));
+  await ev(() => { __obra.hecho('dar', 'candil', 'v', 13); }); await A(1); log('luz', await ev(() => __obra.S.luz), await p.textContent('#lista2')); await p.waitForFunction(() => __obra.Escena.activa, null, { timeout: 90000 }); log('carbón:', await p.textContent('#diat')); await pasaEscena();
   await ev(() => { __obra.hecho('dar', 'flora', 'a', 13); }); await A(3); log('M5:', await p.textContent('#lt'), '|', await p.textContent('#lista2'), '| guia:', await p.textContent('#guia b'), 'gat', await ev(() => __obra.S.gat));
   await ev(() => { const g = __obra.yo(); g.x = 13.2; g.z = -5.2; g.y = 0; }); await A(1.5); await shot('10muro'); log('ctx muro:', await ev(() => __obra.contexto(__obra.yo())));
   await ev(() => __obra.pulsa('accion')); await A(1.5); await shot('11mensaje'); log('men', await ev(() => __obra.S.men), await p.textContent('#diat')); await pasaEscena();
