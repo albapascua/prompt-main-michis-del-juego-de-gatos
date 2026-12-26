@@ -56,3 +56,12 @@ Trapito duerme en la rama más baja del Árbol desde que despierta el primer cri
 El juego no pide nada a internet: three.js está en `vendor/` (licencia MIT, ver `vendor/three-LICENSE.txt`) y las fuentes Unbounded, Manrope y Grandstander en `fuentes/` (SIL Open Font License). Es el primer paso para empaquetarlo en Android y PC; el plan está en `docs/PLATAFORMAS.md`.
 
 La interfaz sigue el sistema de diseño «Noche de cristal»: sus colores, radios y fuentes son las variables del bloque final de estilos de `index.html`.
+
+## Valle de los Ovillos (`valle.js` y `valle3d.js`)
+
+Primer prototipo del modo tycoon. Se entra por el arco del final de la calle. Dentro: recoger ovillos (la mochila tiene tope), reventar madejas gigantes a zarpazos, descargar en el almacén, el telar convierte 2 ovillos en 1 fibra mágica, la fibra se vende en el puesto y con las monedas se compran seis mejoras en la tienda (mochila, aspiradora, patas, telar, mercado y la carretilla, que recoge sola).
+
+- `valle.js` son las reglas y la economía, sin three.js ni DOM. Prueba: `node pruebas/valle-nucleo.js`.
+- `valle3d.js` es el escenario, el HUD y la tienda. Prueba dentro del juego: `node pruebas/valle.js`.
+- Las monedas del valle son aparte de las de la historia. El progreso se guarda en la misma partida (`valle`), y las partidas antiguas cargan sin él.
+- Con amigos no se puede entrar todavía. No hay producción con el juego cerrado.

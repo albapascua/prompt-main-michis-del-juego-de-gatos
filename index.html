@@ -100,6 +100,28 @@ h1,#fin h2,#horn h2,#aviso{color:var(--luz);text-shadow:0 3px 0 var(--fondo),0 0
 @media(max-width:640px){#menu h1{font-size:27px}.boton{font-size:16px;padding:14px 18px}.boton.b{font-size:13px;padding:14px 12px}.gato b.n{font-size:13px}.cuatro .gato b.n{font-size:11px}}
 @keyframes entra{from{transform:translateY(10px) scale(.97);opacity:0}to{transform:none;opacity:1}}#cua:not(.oculto)>div{animation:entra .22s ease-out}@keyframes entrad{from{transform:translateX(-50%) translateY(10px);opacity:0}to{transform:translateX(-50%);opacity:1}}#dia:not(.oculto){animation:entrad .22s ease-out}
 @keyframes late{50%{filter:brightness(1.25)}}#cri.nuevo,#mon.nuevo{animation:late .5s 2}
+/* Valle de los Ovillos */
+body.envalle #panel,body.envalle #guia{display:none!important}body.cine #vhud,body.cine #vti{display:none!important}
+#vhud{position:fixed;left:calc(10px + var(--sl));top:calc(10px + var(--sa));width:min(330px,calc(100vw - 84px));display:grid;grid-template-columns:1fr 1fr;gap:var(--e1);z-index:4;pointer-events:none}
+.vc{position:relative;display:flex;align-items:center;gap:8px;background:#17133fe8;color:var(--luz);border:1.5px solid var(--borde);border-radius:var(--r2);padding:6px 10px;box-shadow:0 4px 12px #0007;min-width:0}
+.vc span{display:grid;min-width:0}.vc small{font-size:10px;color:var(--sub);line-height:1.1;white-space:nowrap}.vc b{font:700 15px/1.15 var(--titulo);font-variant-numeric:tabular-nums;white-space:nowrap}
+.vc u{position:absolute;left:8px;right:8px;bottom:3px;height:3px;border-radius:2px;background:var(--fondo);overflow:hidden}.vc u s{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cristal),var(--magia));transition:width .15s}
+#vmoch.llena{border-color:var(--aviso)}#vmoch.llena u s{background:var(--aviso)}#vmon{border-color:var(--oro)}#vmon b{color:var(--oro2)}#vfib b{color:var(--cristal)}
+.vi{flex:none;width:22px;height:22px;display:block;border-radius:50%}.vi.ov{background:repeating-linear-gradient(35deg,#0000 0 4px,#0002 4px 5px),radial-gradient(circle at 35% 30%,#ffd3dc,#ff8fa6);border:2px solid #b8506a}
+.vi.al{border-radius:4px;background:linear-gradient(#e0a56c 0 45%,#c98f5a 45%);border:2px solid #7a4a2f}.vi.fi{border-radius:3px;transform:rotate(45deg) scale(.78);background:linear-gradient(135deg,#d9fff6,#7ff0d8 55%,#2fb89f);border:2px solid #1f7f6e;box-shadow:0 0 8px #7ff0d8aa}
+.vi.mo{background:radial-gradient(circle at 35% 30%,#fff3c4,#f6c443 60%);border:2px solid var(--oro3)}
+#vpista{grid-column:1/-1;margin:0;font-size:13px;font-weight:700;color:var(--luz);background:#17133fcc;border-radius:999px;padding:5px 12px;width:fit-content;max-width:100%}#vpista:empty{display:none}
+.vsube{position:absolute;right:8px;top:-4px;font:700 14px var(--titulo);font-style:normal;color:var(--oro2);text-shadow:0 2px 0 var(--fondo);animation:vsube .95s ease-out forwards;pointer-events:none}@keyframes vsube{from{transform:translateY(14px);opacity:0}20%{opacity:1}to{transform:translateY(-22px);opacity:0}}
+.vc.late{animation:vlate .45s}@keyframes vlate{30%{transform:scale(1.09);box-shadow:0 0 0 2px var(--oro),0 0 22px #e8c26acc}}
+#vti{position:fixed;inset:0;z-index:7;background:#0e0b2a99;display:grid;place-items:center;padding:12px}#vti>div{width:min(520px,100%);max-height:calc(100dvh - 24px);overflow:auto;background:#17133ff2;color:var(--luz);border:1.5px solid var(--oro);border-radius:var(--r3);box-shadow:var(--sombra);padding:14px 16px 16px;animation:entra .22s ease-out}
+#vti h2{margin:0;font:700 20px var(--titulo)}#vtm{margin:2px 0 10px;color:var(--oro2);font-weight:700;font-size:14px}#vtl{display:grid;gap:8px}
+.vm{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;text-align:left;font:inherit;color:var(--luz);background:var(--noche2);border:1.5px solid var(--borde2);border-radius:var(--r2);padding:9px 12px;cursor:pointer;box-shadow:0 4px 0 var(--fondo);transition:transform .08s,box-shadow .08s,filter .15s}
+.vm:hover{filter:brightness(1.1)}.vm:active{transform:translateY(3px);box-shadow:0 1px 0 var(--fondo)}.vm:focus-visible{outline:3px solid var(--cristal);outline-offset:2px}
+.vn b{font:700 15px var(--titulo)}.vn small{margin-left:8px;color:var(--sub);font-size:12px}.vd{grid-column:1;font-size:13px;color:var(--sub)}.ve{grid-column:1;font-size:13px;font-weight:700;color:var(--cristal)}
+.vp{grid-column:2;grid-row:1/4;display:flex;align-items:center;gap:6px;background:linear-gradient(#ffe596,#e8a93a);color:#2a1a05;border-radius:var(--r1);padding:8px 10px;box-shadow:inset 0 2px 0 #ffffffa6,0 3px 0 var(--oro3)}.vp b{font:700 14px var(--titulo);white-space:nowrap}.vp .vi{width:16px;height:16px}
+.vm.no{border-color:var(--borde)}.vm.no .vp{background:#3a3570;color:var(--sub);box-shadow:none}.vm.no .vp .vi{filter:grayscale(1) opacity(.6)}.vm.top .vp{display:none}.vm.top .vn small{color:var(--oro2)}
+.vm.tiembla{animation:vtiembla .3s}@keyframes vtiembla{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}.vm.bien{animation:vbien .4s}@keyframes vbien{40%{box-shadow:0 0 0 2px var(--cristal),0 0 24px #7ff0d8cc;transform:scale(1.02)}}
+#vtx{margin-top:12px;font:700 14px var(--titulo);border:0;padding:11px 18px;cursor:pointer;background:var(--noche2);color:var(--luz);border:1.5px solid var(--borde2);border-radius:var(--r2)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <canvas id="c" aria-label="Una calle con tejados, un obrador, un árbol enorme y tres gatos"></canvas>
@@ -117,7 +139,9 @@ h1,#fin h2,#horn h2,#aviso{color:var(--luz);text-shadow:0 3px 0 var(--fondo),0 0
 <div id="esq"><button id="son" aria-label="Sonido"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z"/><path id="ond" d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg></button><button id="sal" class="oculto" aria-label="Volver al menú"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <div id="carga"><h1>Catopia World</h1><p id="cp">Encendiendo el horno…</p></div>
 <script src="vendor/three.min.js"></script>
-<script src="gatos.js"></script><script src="michi.js"></script><script src="piezas.js"></script><script src="calle.js"></script><script src="sonido.js"></script><script src="horno.js"></script><script src="arbol.js"></script><script src="historia.js"></script><script src="recuerdo.js"></script><script src="vida.js"></script><script>
+<script src="gatos.js"></script><script src="michi.js"></script><script src="piezas.js"></script><script src="calle.js"></script><script src="sonido.js"></script><script src="horno.js"></script><script src="arbol.js"></script><script src="historia.js"></script><script src="recuerdo.js"></script><script src="vida.js"></script>
+<script src="valle.js"></script>
+<script src="valle3d.js"></script><script>
 (async () => { try { await Promise.race([Promise.all([document.fonts.load('700 40px Unbounded'), document.fonts.load('700 40px Grandstander'), document.fonts.load('700 16px Manrope')]), new Promise(s => setTimeout(s, 2500))]); } catch (_) { } const s = document.createElement('script'); s.src = 'juego.js'; document.body.append(s); })();
 </script>
 </body></html>

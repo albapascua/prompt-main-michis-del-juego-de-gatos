@@ -1,0 +1,55 @@
+// Prueba del núcleo del Valle de los Ovillos, sin navegador: node pruebas/valle-nucleo.js
+const assert = require('assert'), { VALLE, ValleF, ValleNucleo } = require('../valle.js');
+let n = 0; const ok = (c, m) => { assert(c, m); n++; };
+
+// cifras
+ok(ValleF.cifra(0) === '0' && ValleF.cifra(9999.9) === '9999' && ValleF.cifra(12345) === '12,3 K' && ValleF.cifra(1e6) === '1,0 M' && ValleF.cifra(2.5e9) === '2,5 B' && ValleF.cifra(999e12) === '999 T', 'cifras: ' + [12345, 1e6, 2.5e9, 999e12].map(ValleF.cifra));
+ok(ValleF.cifra(1e15) === '1,0 aa' && ValleF.cifra(1e18) === '1,0 ab' && ValleF.cifra(1e300).length < 9 && ValleF.cifra(Infinity) === '∞' && ValleF.cifra(NaN) === '0' && ValleF.cifra(-5) === '0', 'cifras grandes: ' + [1e15, 1e18, 1e300].map(ValleF.cifra));
+
+ok(ValleF.cifra(999999999999999) === '999 T' && ValleF.cifra(999999) === '999 K' && ValleF.cifra(9999.99) === '9999', 'cifras justo bajo un salto de unidad: ' + ValleF.cifra(999999999999999));
+// campo
+const v = new ValleNucleo(); ok(v.campo.length === VALLE.OVILLOS, 'ovillos en el campo: ' + v.campo.length);
+ok(v.campo.every(o => o.x >= VALLE.PRADO.x0 && o.x <= VALLE.PRADO.x1 && o.z >= VALLE.PRADO.z0 && o.z <= VALLE.PRADO.z1), 'ovillos dentro del prado');
+
+// recogida y tope de la mochila
+const o0 = v.campo[0]; v.paso(0.016, { x: o0.x, z: o0.z }); ok(v.s.moch >= 1 && o0.t > 0, 'recoge al pasar por encima');
+for (const o of v.campo) v.paso(0.016, { x: o.x, z: o.z }); ok(v.s.moch === v.cap && v.cap === 10, 'la mochila no pasa de su tope: ' + v.s.moch);
+ok(v.eventos().some(e => e[0] === 'llena'), 'avisa de mochila llena');
+// reaparecen
+const cogidos = v.campo.filter(o => o.t > 0).length; for (let i = 0; i < (VALLE.T_OVILLO + 1) * 60; i++) v.paso(1 / 60, null); ok(cogidos === 10 && v.campo.every(o => o.t <= 0), 'los ovillos vuelven a salir');
+// descarga, telar y venta
+const D = VALLE.DESCARGA; for (let i = 0; i < 120; i++) v.paso(1 / 60, { x: D.x, z: D.z }); ok(v.s.moch === 0, 'descarga la mochila entera');
+for (let i = 0; i < 600; i++) v.paso(1 / 60, null); ok(v.s.fib === 10 / VALLE.POR_FIBRA && v.s.alm === 0, 'el telar hila 2 ovillos por fibra: ' + v.s.fib);
+ok(v.vende() === 15 && v.s.mon === 15 && v.s.fib === 0 && v.vende() === 0, 'vende la fibra: ' + v.s.mon);
+// tienda
+ok(!v.puede('asp') && v.puede('moch') && v.compra('moch') && v.s.mon === 3 && v.cap === 14 && !v.compra('moch') && !v.compra('nada'), 'compra y sube la mochila');
+// madejas
+const m = v.madejas[0]; ok(!v.golpe(m.x - 1, m.z, -1, 0), 'de espaldas no golpea'); ok(!v.golpe(m.x - 5, m.z, 1, 0), 'de lejos no golpea');
+for (let i = 0; i < 3; i++) ok(v.golpe(m.x - 1, m.z, 1, 0), 'golpe ' + i); ok(m.vida === 0 && v.sueltos.length === VALLE.SUELTA && !v.golpe(m.x - 1, m.z, 1, 0), 'la madeja revienta y suelta ovillos');
+const antes = v.s.moch; v.paso(0.016, { x: v.sueltos[0].x, z: v.sueltos[0].z }); ok(v.s.moch > antes, 'los sueltos se recogen');
+for (let i = 0; i < (VALLE.T_MADEJA + 1) * 60; i++) v.paso(1 / 60, null); ok(m.vida === VALLE.GOLPES, 'la madeja vuelve a crecer');
+for (let k = 0; k < 12; k++) { for (const q of v.madejas) q.vida = 1; for (const q of v.madejas) v.golpe(q.x - 1, q.z, 1, 0); } ok(v.sueltos.length <= VALLE.MAX_SUELTOS && v.sueltos.length > 40, 'los ovillos sueltos tienen tope: ' + v.sueltos.length);
+// guardado
+const g = JSON.parse(JSON.stringify(v.guarda())), w = new ValleNucleo(); ok(w.carga(g) && JSON.stringify(w.guarda()) === JSON.stringify(g), 'guardar y cargar da lo mismo');
+for (const malo of [null, 3, 'x', {}, { v: 99 }, { v: 1 }, { v: 1, mon: -5, niv: { moch: 'a', asp: 1e9 }, moch: 1e9, alm: NaN, fib: Infinity, tot: null }]) { const z = new ValleNucleo(); z.carga(malo); const s = z.s; ok([s.moch, s.alm, s.fib, s.mon, ...Object.values(s.niv), ...Object.values(s.tot)].every(x => typeof x === 'number' && isFinite(x) && x >= 0) && s.moch <= z.cap && s.niv.asp <= 12, 'guardado roto: ' + JSON.stringify(malo)); z.paso(0.1, { x: 0, z: 0 }); }
+// números enormes
+const big = new ValleNucleo(); big.carga({ v: 1, mon: 1e300, alm: 1e300, fib: 1e300, niv: { precio: 60, telar: 60, ayu: 60 }, tot: {} }); for (let i = 0; i < 600; i++) { big.paso(0.1, null); big.vende(); } ok(isFinite(big.s.mon) && isFinite(big.s.fib) && isFinite(big.s.alm), 'no desborda con cifras enormes');
+// todas las mejoras llegan a su tope y dejan de venderse
+const t = new ValleNucleo(); t.s.mon = Number.MAX_VALUE; for (const k in VALLE.MEJORAS) { let c = 0; while (t.compra(k) && c++ < 999); ok(t.tope(k) && !t.puede(k) && isFinite(t.coste(k)), 'tope de ' + k); }
+
+// una partida jugada por un robot: ¿cómo va el ritmo?
+const b = new ValleNucleo(), j = { x: VALLE.ENTRADA.x, z: VALLE.ENTRADA.z }, dt = 1 / 30, hitos = {}; let T = 0, compras = [], vacia = false, vende = false;
+const ir = (p, vel) => { const dx = p.x - j.x, dz = p.z - j.z, d = Math.hypot(dx, dz); if (d < 0.05) return true; const q = Math.min(d, vel * dt); j.x += dx / d * q; j.z += dz / d * q; return false; };
+while (T < 600) {
+  const vel = 5.4 * ValleF.velocidad(b.s.niv.patas); let dest;
+  const barata = Object.keys(VALLE.MEJORAS).filter(k => !b.tope(k)).sort((a, c) => b.coste(a) - b.coste(c))[0];
+  if (b.puede(barata)) { b.compra(barata); compras.push(barata); if (hitos.primera === undefined) hitos.primera = T; if (barata === 'ayu' && !hitos.carretilla) hitos.carretilla = T; }
+  if (b.llena) vacia = true; if (b.s.moch === 0) vacia = false; if (b.s.moch === 0 && b.s.fib >= Math.max(5, b.cap / 2)) vende = true; if (b.s.fib < 1) vende = false;
+  if (vacia) dest = VALLE.DESCARGA; else if (vende) dest = VALLE.VENTA;
+  else { let best = null, bd = 1e9; for (const o of b.campo) if (o.t <= 0) { const d = Math.hypot(o.x - j.x, o.z - j.z); if (d < bd) { bd = d; best = o; } } dest = best || VALLE.DESCARGA; }
+  if (ir(dest, vel) && dest === VALLE.VENTA) b.vende(); if (dest === VALLE.VENTA && Math.hypot(j.x - dest.x, j.z - dest.z) < dest.r) b.vende();
+  b.paso(dt, j); T += dt; for (const m of [60, 180, 300, 600]) if (!hitos[m] && T >= m) hitos[m] = `${m}s: ganado ${ValleF.cifra(b.s.tot.mon)}, niveles ${Object.values(b.s.niv).join('/')}`;
+}
+console.log('primera mejora a los', hitos.primera.toFixed(0), 's · carretilla a los', hitos.carretilla ? hitos.carretilla.toFixed(0) + ' s' : 'no en 10 min'); for (const m of [60, 180, 300, 600]) console.log(hitos[m]);
+ok(hitos.primera < 60, 'la primera mejora llega en el primer minuto'); ok(b.s.tot.mon > 0 && isFinite(b.s.tot.mon), 'el robot gana dinero');
+console.log(n, 'comprobaciones · sin errores');
