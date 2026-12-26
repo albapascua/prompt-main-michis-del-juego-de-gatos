@@ -63,7 +63,7 @@ Primer prototipo del modo tycoon. Se entra por el arco del final de la calle. De
 
 - `valle.js` son las reglas y la economía, sin three.js ni DOM. Prueba: `node pruebas/valle-nucleo.js`.
 - `valle3d.js` es el escenario, el HUD y la tienda. Prueba dentro del juego: `node pruebas/valle.js`.
-- Las monedas del valle son aparte de las de la historia. El progreso se guarda en la misma partida (`valle`), y las partidas antiguas cargan sin él.
+- Hay una sola moneda en todo el juego: lo que se gana en el valle sirve en la calle y al revés. El progreso del valle se guarda en la misma partida (`valle`); las partidas antiguas cargan bien y, si traían monedas del valle aparte, se suman a la moneda única.
 - Con amigos no se puede entrar todavía. No hay producción con el juego cerrado.
 
 ## Android (`android/`)

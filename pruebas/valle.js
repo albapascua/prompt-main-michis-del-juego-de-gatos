@@ -25,7 +25,7 @@ const R = path.join(__dirname, '..'), C = R + '/pruebas/capturas/';
     await ev(() => { const g = __obra.gatos[0]; g.x = VALLE_O.x + VALLE.DESCARGA.x; g.z = VALLE.DESCARGA.z; __obra.simula(2); }); ok(await ev(() => __obra.valle.n.s.moch === 0), 'descarga en el almacén');
     await ev(() => __obra.simula(6)); const f = await ev(() => __obra.valle.n.s.fib); ok(f === 5, 'el telar hila la fibra', f); await espera(2000); await foto('4telar');
     await ev(() => { const g = __obra.gatos[0]; g.x = VALLE_O.x + VALLE.VENTA.x; g.z = VALLE.VENTA.z; __obra.simula(1); }); const m = await ev(() => __obra.valle.n.s.mon); ok(m === 15, 'vende al pisar el puesto', m + ' monedas');
-    ok(await ev(() => __obra.S.mon) === 0, 'las monedas de la historia no se tocan'); await espera(1200); await foto('5venta');
+    ok(await ev(() => __obra.S.mon) === 15 && (await p.textContent('#vmon b')) !== '', 'la venta llega a la moneda única del juego', await ev(() => __obra.S.mon)); await espera(1200); await foto('5venta');
     // tienda
     await ev(() => { const g = __obra.gatos[0]; g.x = VALLE_O.x + VALLE.TIENDA.x; g.z = VALLE.TIENDA.z; __obra.simula(0.3); __obra.pulsa('accion'); __obra.simula(0.2); });
     ok(await ev(() => !document.querySelector('#vti').classList.contains('oculto')), 'se abre la tienda'); await espera(1500); await foto('6tienda');
@@ -49,7 +49,13 @@ const R = path.join(__dirname, '..'), C = R + '/pruebas/capturas/';
     ok(await ev(() => __obra.gatos[0].enValle && __obra.MUNDO.yo === null && __obra.gatos.filter(g => g.quien === 'ia').every(g => g.x < 21 && g.y < 6)), 'los gatos de la calle se quedan en la calle', await ev(() => __obra.gatos.filter(g => g.quien === 'ia').map(g => g.id + ' ' + g.x.toFixed(0)).join(', ')));
     await ev(() => { __obra.Escena.pon(GUION.trapito); __obra.simula(0.2); }); ok(await ev(() => !__obra.gatos[0].enValle && document.querySelector('#vhud').classList.contains('oculto')), 'si empieza una escena, vuelve a la calle'); await ev(() => __obra.Escena.salta());
     // partida vieja sin valle
-    await ev(() => { const d = __obra.Guardado.lee(); delete d.valle; localStorage.setItem('catopia-partida', JSON.stringify(d)); }); await arranca(true); ok(await ev(() => __obra.valle.n.s.mon === 0 && __obra.valle.n.s.niv.moch === 0 && __obra.S.arb !== undefined), 'una partida guardada antes del valle carga bien');
+    await ev(() => { const d = __obra.Guardado.lee(); delete d.valle; localStorage.setItem('catopia-partida', JSON.stringify(d)); }); await arranca(true); ok(await ev(() => __obra.valle.n.s.niv.moch === 0 && __obra.S.arb !== undefined), 'una partida guardada antes del valle carga bien');
+    // partida de cuando había dos monedas: se juntan en una
+    await ev(() => { const d = __obra.Guardado.lee(); d.s.mon = 7; d.valle = { v: 1, moch: 0, alm: 0, fib: 0, mon: 50, niv: { moch: 2 }, tot: {} }; localStorage.setItem('catopia-partida', JSON.stringify(d)); }); await arranca(true);
+    ok(await ev(() => __obra.S.mon === 57 && __obra.valle.n.s.mon === 57 && __obra.valle.n.s.niv.moch === 2), 'una partida con dos monedas las junta en una', await ev(() => __obra.S.mon)); ok((await p.textContent('#mon')).trim() === '57', 'el HUD de la calle enseña la moneda única', await p.textContent('#mon'));
+    await ev(() => __obra.simula(13)); await arranca(true); ok(await ev(() => __obra.S.mon === 57 && __obra.Guardado.lee().valle.mon === undefined), 'y al guardar y volver no se duplican');
+    // el dinero del valle sirve en la calle: el tablón
+    await ev(() => { __obra.pon({ mon: 30 }); const g = __obra.gatos[0]; g.x = __obra.calle.TAB.x; g.z = __obra.calle.TAB.z; g.y = 0; __obra.simula(0.3); }); ok(await ev(() => __obra.contexto(__obra.gatos[0])) === 'tabla', 'con monedas suficientes se puede pagar el tablón', await ev(() => __obra.contexto(__obra.gatos[0])));
     ok(errs.length === 0, 'sin errores de página', errs.slice(0, 3).join(' | ')); await p.close();
   }
   await b.close(); srv.close(); console.log(mal ? `${mal} FALLOS` : 'sin errores'); process.exit(mal ? 1 : 0);

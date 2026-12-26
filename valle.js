@@ -43,9 +43,12 @@ const ValleF = {
 };
 
 class ValleNucleo {
-  constructor(semilla = 7) { this.semilla = semilla; this.nuevo(); }
+  // cartera: la moneda única del juego, { mon, pon(v) }. Si no se pasa una (pruebas), el valle lleva la suya.
+  constructor(semilla = 7, cartera = null) { this.semilla = semilla; this.propia = !cartera; this.cartera = cartera || { mon: 0, pon(v) { this.mon = v; } }; this.nuevo(); }
   nuevo() {
-    this.s = { moch: 0, alm: 0, fib: 0, mon: 0, niv: { moch: 0, asp: 0, patas: 0, telar: 0, precio: 0, ayu: 0 }, tot: { ov: 0, fib: 0, mon: 0, ventas: 0 } };
+    if (this.propia) this.cartera.pon(0);
+    this.s = { moch: 0, alm: 0, fib: 0, niv: { moch: 0, asp: 0, patas: 0, telar: 0, precio: 0, ayu: 0 }, tot: { ov: 0, fib: 0, mon: 0, ventas: 0 } };
+    Object.defineProperty(this.s, 'mon', { get: () => this.cartera.mon, set: v => this.cartera.pon(v) }); // las monedas no son del valle: son de todo el juego
     let r = this.semilla; const az = () => (r = (r * 16807) % 2147483647) / 2147483647, P = VALLE.PRADO;
     this.campo = []; let seguro = 0;
     while (this.campo.length < VALLE.OVILLOS && seguro++ < 4000) {
@@ -95,12 +98,13 @@ class ValleNucleo {
     if (!isFinite(s.mon)) s.mon = Number.MAX_VALUE;
   }
   eventos() { const e = this.ev; this.ev = []; return e; }
-  guarda() { const s = this.s; return { v: VALLE.VERSION, moch: s.moch, alm: s.alm, fib: s.fib, mon: s.mon, niv: { ...s.niv }, tot: { ...s.tot } }; }
+  guarda() { const s = this.s; return { v: VALLE.VERSION, moch: s.moch, alm: s.alm, fib: s.fib, niv: { ...s.niv }, tot: { ...s.tot } }; }
   // Acepta solo números razonables: un guardado roto o de otra versión no rompe la partida.
   carga(d) {
     this.nuevo(); if (!d || typeof d !== 'object' || d.v !== VALLE.VERSION) return false; const s = this.s, n = (v, max) => typeof v === 'number' && isFinite(v) && v >= 0 ? Math.min(v, max) : 0;
+    // Las partidas de cuando el valle tenía monedas propias las traen en d.mon: pasan a la cartera común.
     for (const k in s.niv) s.niv[k] = Math.floor(n(d.niv && d.niv[k], VALLE.MEJORAS[k][4]));
-    s.moch = Math.floor(n(d.moch, this.cap)); s.alm = Math.floor(n(d.alm, 1e300)); s.fib = Math.floor(n(d.fib, 1e300)); s.mon = n(d.mon, 1e300); for (const k in s.tot) s.tot[k] = n(d.tot && d.tot[k], 1e300);
+    s.moch = Math.floor(n(d.moch, this.cap)); s.alm = Math.floor(n(d.alm, 1e300)); s.fib = Math.floor(n(d.fib, 1e300)); const viejas = n(d.mon, 1e300); if (viejas > 0) s.mon = Math.min(1e300, s.mon + viejas); for (const k in s.tot) s.tot[k] = n(d.tot && d.tot[k], 1e300);
     return true;
   }
 }

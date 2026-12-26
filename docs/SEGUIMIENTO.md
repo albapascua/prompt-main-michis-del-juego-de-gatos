@@ -4,8 +4,8 @@ Documento vivo. Se actualiza al cerrar cada tarea. Última revisión: 26 de dici
 
 ## Decisiones tomadas (26 de diciembre de 2026)
 
-- **Motor: se pasa a Unity.** Empezada la migración por el núcleo de reglas (`unity/`). La versión web se mantiene como referencia jugable hasta que Unity la alcance.
-- **Una sola moneda para todo el juego.** Hecha en el núcleo de Unity (`Cartera`). La versión web sigue con dos; no se unifica allí salvo que se pida.
+- **Motor: se sigue en web por ahora; se pasará a Unity cuando el juego esté fino.** El núcleo de reglas se mantiene también en C# (`unity/`) para que el salto sea barato.
+- **Una sola moneda para todo el juego.** Hecha en la versión web y en el núcleo de C#.
 
 ## 0. Aviso sobre el motor
 
@@ -54,7 +54,6 @@ Duración aproximada del contenido actual: 20 a 30 minutos de historia más el v
 | Interfaz | Faltan iconos dibujados, animaciones de recompensa, mapa, ajustes, pantalla de carga y HUD de PC. |
 | Android | APK de depuración. Faltan firma, formato de tienda, icono definitivo y prueba en dispositivos reales. |
 | Valle | Sin producción con el juego cerrado, sin misiones, escenario de formas básicas, equilibrio sin ajustar con jugadores. |
-| Economía | Dos monedas separadas (historia y valle) sin relación. |
 | Controles | Sin mando. Sin ajustes de sensibilidad. |
 | Regalos entre gatos | Programado; nunca se disparó en las pruebas. |
 
@@ -75,7 +74,7 @@ Por fase de la hoja de ruta:
 1. **`juego.js` es un único archivo de más de 300 líneas muy densas** que mezcla reglas, dibujo, entrada, red e interfaz. Los sistemas nuevos (vida, valle) ya van separados; el núcleo antiguo no.
 2. **Estado global plano** (`S`) pensado para la historia; no escala a un tycoon.
 3. **Guardado en `localStorage`**: suficiente hoy, limitado en tamaño y sin copia en la nube.
-4. **Dos economías** que no se hablan.
+4. ~~Dos economías que no se hablan.~~ Resuelto: moneda única.
 5. **Sin capa de plataforma:** el guardado, la entrada y el sonido llaman directamente al navegador.
 6. **Modelos hechos con formas básicas por código.** No hay canal para arte hecho por artistas (archivos de modelo, texturas, animaciones).
 7. **El modo con amigos depende de un servicio ajeno** al juego.

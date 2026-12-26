@@ -6,7 +6,7 @@ const VALLE_PUERTA = { x: 19.4, z: 3.3 }; // la puerta en la calle
 
 class ValleVista {
   constructor(E, calle, api) {
-    const T = THREE; this.api = api; this.n = new ValleNucleo(); this.dentro = false; this.tGuarda = 0; this.tVenta = 0; this.ver = { mon: 0 }; this.pintado = '';
+    const T = THREE; this.api = api; this.n = new ValleNucleo(7, api.cartera); this.dentro = false; this.tGuarda = 0; this.tVenta = 0; this.ver = { mon: 0 }; this.pintado = '';
     const G = this.g = new T.Group(); G.position.set(VALLE_O.x, 0, VALLE_O.z); E.add(G);
     const mat = (c, o) => new T.MeshStandardMaterial({ color: c, roughness: 0.9, ...o }), caja = (w, h, d, m, x, y, z) => { const q = new T.Mesh(new T.BoxGeometry(w, h, d), m); q.position.set(x, y + h / 2, z); G.add(q); return q; };
     const lienzo = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; };

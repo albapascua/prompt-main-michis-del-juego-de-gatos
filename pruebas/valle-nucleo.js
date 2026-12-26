@@ -32,6 +32,10 @@ for (let k = 0; k < 12; k++) { for (const q of v.madejas) q.vida = 1; for (const
 // guardado
 const g = JSON.parse(JSON.stringify(v.guarda())), w = new ValleNucleo(); ok(w.carga(g) && JSON.stringify(w.guarda()) === JSON.stringify(g), 'guardar y cargar da lo mismo');
 for (const malo of [null, 3, 'x', {}, { v: 99 }, { v: 1 }, { v: 1, mon: -5, niv: { moch: 'a', asp: 1e9 }, moch: 1e9, alm: NaN, fib: Infinity, tot: null }]) { const z = new ValleNucleo(); z.carga(malo); const s = z.s; ok([s.moch, s.alm, s.fib, s.mon, ...Object.values(s.niv), ...Object.values(s.tot)].every(x => typeof x === 'number' && isFinite(x) && x >= 0) && s.moch <= z.cap && s.niv.asp <= 12, 'guardado roto: ' + JSON.stringify(malo)); z.paso(0.1, { x: 0, z: 0 }); }
+// moneda única: el valle cobra y paga en la cartera que le den, y no guarda monedas
+const car = { mon: 7, pon(v) { this.mon = v; } }, u = new ValleNucleo(7, car); u.nuevo(); ok(car.mon === 7, 'empezar el valle no toca la cartera común');
+u.s.fib = 4; ok(u.vende() === 12 && car.mon === 19 && u.compra('moch') && car.mon === 7, 'vende y compra con la cartera común'); ok(!('mon' in JSON.parse(JSON.stringify(u.guarda()))), 'el valle ya no guarda monedas');
+u.carga({ v: 1, mon: 50, niv: {}, tot: {} }); ok(car.mon === 57, 'las monedas de una partida antigua pasan a la cartera: ' + car.mon); u.carga(JSON.parse(JSON.stringify(u.guarda()))); ok(car.mon === 57, 'y no se suman dos veces');
 // números enormes
 const big = new ValleNucleo(); big.carga({ v: 1, mon: 1e300, alm: 1e300, fib: 1e300, niv: { precio: 60, telar: 60, ayu: 60 }, tot: {} }); for (let i = 0; i < 600; i++) { big.paso(0.1, null); big.vende(); } ok(isFinite(big.s.mon) && isFinite(big.s.fib) && isFinite(big.s.alm), 'no desborda con cifras enormes');
 // todas las mejoras llegan a su tope y dejan de venderse
