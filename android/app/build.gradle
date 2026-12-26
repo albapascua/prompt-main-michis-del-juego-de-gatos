@@ -11,7 +11,7 @@ tasks.register('copiaJuego', Copy) {
 android {
     namespace 'com.catopiaworld.game'
     compileSdk 35
-    defaultConfig { applicationId 'com.catopiaworld.game'; minSdk 24; targetSdk 35; versionCode 1; versionName '0.1-prueba' }
+    defaultConfig { applicationId 'com.catopiaworld.game'; minSdk 24; targetSdk 35; versionCode 1; versionName '0.2-prueba' }
     sourceSets { main { assets.srcDirs += [web] } }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
     buildTypes { release { minifyEnabled false } }
