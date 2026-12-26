@@ -19,7 +19,7 @@ Es una traducción fiel de `valle.js`. La única diferencia de diseño: las mone
 
     cd unity/Pruebas && dotnet run
 
-43 comprobaciones. La partida del robot da exactamente las mismas cifras que la versión web (`node pruebas/valle-nucleo.js`), así que las dos versiones juegan igual.
+42 comprobaciones. La partida del robot da exactamente las mismas cifras que la versión web (`node pruebas/valle-nucleo.js`), así que las dos versiones juegan igual.
 
 ## Cómo abrirlo en Unity
 
