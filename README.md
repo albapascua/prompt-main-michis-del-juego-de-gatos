@@ -1,1 +1,42 @@
-# prompt-main-michis-del-juego-de-gatos
+# Catopia World
+
+Juego de gatos en 3D para navegador (three.js, sin paso de compilación). Primera parte de la historia: **Isla Central y el misterio del Árbol de la Vida Felina**.
+
+Llegas con Kira, Octavia y Esponjita a una calle abandonada junto a un árbol enorme y marchito. Amasas su raíz, sigues huellas antiguas, horneas bocados, los repartes por los tejados, te ganas a una gatita callejera y despiertas el primer cristal.
+
+## Archivos
+
+| Archivo | Qué hace |
+|---|---|
+| `index.html` | Página, estilos e interfaz. Carga three.js 0.160 desde jsdelivr. |
+| `juego.js` | El juego: estado, misiones, acciones, física, cámara, multijugador y bucle. |
+| `historia.js` | Textos del guion, huellas, planos de cámara, escenas habladas, cuaderno y partida guardada. |
+| `arbol.js` | El Árbol de la Vida: tronco, copa que reverdece, siete cristales, raíces y mensaje del muro. |
+| `calle.js` | El escenario: casas, obrador, callejón, farolas, flores, fuente y tablón. |
+| `gatos.js` | Los tres protagonistas (forma, pelo, animación). Lo genera un script aparte: no editar a mano. |
+| `michi.js` | Creador de gatos por opciones; de aquí salen Candil, Flora y Miga. |
+| `horno.js` | Minijuego de la hornada. |
+| `piezas.js` | Formas y materiales compartidos. |
+| `sonido.js` | Sonidos sintetizados con WebAudio. |
+
+## Jugar en local
+
+Sirve la carpeta con cualquier servidor estático, por ejemplo `npx serve .`, y abre la dirección que indique.
+
+El modo «Con amigos» usa la sala de los artifacts de Claude (`claude.use('room')`); fuera de ahí el botón avisa de que no se puede conectar. La partida se guarda en `localStorage`, es decir, solo en ese navegador.
+
+## Prueba automática
+
+`pruebas/prueba.js` juega una partida completa con Playwright y guarda capturas en `pruebas/capturas/`.
+
+```
+npm install --no-save three@0.160.0 playwright
+node pruebas/prueba.js          # escritorio
+node pruebas/prueba.js movil    # tamaño de móvil
+```
+
+La prueba da por hechos el minijuego del horno, las entregas y los pasos de Miga; no los juega a mano. Tampoco cubre el modo «Con amigos».
+
+## Estado
+
+Hecha la Fase 1 (misiones 1 a 8 de Isla Central). Pendiente: el resto de regiones, construcción, materiales, gatos trabajadores y colección.
