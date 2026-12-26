@@ -8,7 +8,7 @@ Cada punto lleva su estado:
 - **Propuesta** — criterio del equipo de desarrollo; necesita aprobación.
 - **Abierto** — hay que decidirlo.
 
-Documentos de detalle (en `docs/` del repositorio): `MIGRACION-UNITY`, `SEGUIMIENTO`, `PLATAFORMAS`, `MONETIZACION`, `SISTEMAS-TYCOON`, `MEGAPROYECTOS`, `COLECCION-GATOS`, `OCEANO`, `COMERCIO`, `FABRICAS`.
+Documentos de detalle (en `docs/` del repositorio): `MIGRACION-UNITY`, `SEGUIMIENTO`, `PLATAFORMAS`, `MONETIZACION`, `SISTEMAS-TYCOON`, `MEGAPROYECTOS`, `COLECCION-GATOS`, `OCEANO`, `COMERCIO`, `FABRICAS`, `DESTRUCCION`.
 
 ## 1. Identidad
 
@@ -109,6 +109,7 @@ Historia: el Árbol de la Vida Felina tiene siete cristales; el capítulo 1 recu
 | Producción | Las máquinas trabajan solas; con el juego cerrado, hasta un tope de tiempo y con resumen al volver | Vigente (tope de 2 h: Propuesta) |
 | Construcción | Por etapas visibles, pagadas con recursos | Propuesta (`MEGAPROYECTOS`) |
 | Automatización y fábricas | Ver `FABRICAS` | Propuesta |
+| Destrucción, aspiración y reconstrucción | Ver `DESTRUCCION`. Solo se destruyen trastos y enredos, nunca nada vivo ni habitado | Propuesta |
 | Exploración | Las regiones se abren con la historia y con las obras | Propuesta |
 | Misiones | En cadena, sin plazo ni castigo; se cobran con un toque | Vigente |
 | Coleccionismo | Sin azar de pago | Confirmado como límite; diseño en Propuesta |
