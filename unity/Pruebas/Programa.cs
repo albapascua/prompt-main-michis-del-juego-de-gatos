@@ -13,7 +13,7 @@ static class Programa
 
     static int Main()
     {
-        try { Cifra(); Reglas(); Guardado(); Grandes(); JuegoCerrado(); Robot(); }
+        try { Cifra(); Reglas(); Guardado(); Grandes(); JuegoCerrado(); Misiones(); Robot(); }
         catch (Exception e) { Console.WriteLine(e.Message); return 1; }
         Console.WriteLine(hechas + " comprobaciones · sin errores");
         return 0;
@@ -122,6 +122,26 @@ static class Programa
         var c = new Cartera(); var g = new ValleNucleo(c); g.Carga(new ValleGuardado { niv = new[] { 0, 0, 0, 0, 0, 1 } }); r = g.Fuera(1e12);
         Ok(r.Value.Tope && r.Value.Segundos == ValleDatos.FueraMax && r.Value.Ovillos == Math.Floor(0.8 * 7200), "un año fuera cuenta como dos horas");
         Ok(c.Monedas == 0, "fuera no vende ni da monedas");
+    }
+
+    static void Misiones()
+    {
+        var c = new Cartera(); var q = new ValleNucleo(c); var mi = q.Mision();
+        Ok(mi.Texto == "Recoge 20 ovillos" && mi.Va == 0 && mi.Meta == 20 && !mi.Hecha && q.Cobra() == 0 && q.Misiones == 0, "la primera misión y no se cobra sin acabarla");
+        q.Carga(new ValleGuardado { totOvillos = 25 }); mi = q.Mision();
+        Ok(mi.Hecha && mi.Va == 20 && q.Cobra() == 10 && c.Monedas == 10 && q.Misiones == 1 && q.TotalMonedas == 0 && q.Cobra() == 0, "se cobra una sola vez y el premio va a la cartera");
+        var ev = new List<EventoValle>(); q.Eventos(ev); Ok(ev.Any(e => e.Tipo == TipoEvento.MisionCobrada), "avisa al cobrar");
+        q.Carga(new ValleGuardado { mis = 2 }); c.Gana(100); q.Compra(Mejora.Mochila); Ok(q.Mision().Hecha && q.Mision().Texto.Contains("mejora"), "la misión de comprar mira los niveles");
+        q.Cobra(); var md = q.Madejas[0]; for (int i = 0; i < 3; i++) q.Golpe(md.X - 1, md.Z, 1, 0); Ok(q.TotalMadejas == 1 && q.Mision().Hecha, "reventar una madeja cuenta");
+        var qq = new ValleNucleo(new Cartera()); qq.Carga(q.Guarda()); Ok(qq.Misiones == q.Misiones && qq.TotalMadejas == 1, "las misiones se guardan");
+
+        var rica = new Cartera(); var fin = new ValleNucleo(rica);
+        fin.Carga(new ValleGuardado { niv = new[] { 40, 12, 8, 60, 60, 60 }, totOvillos = 1e300, totFibra = 1e300, totMonedas = 1e300, totVentas = 1e300, totMadejas = 1e300 });
+        int cob = 0; while (fin.Cobra() > 0 && cob++ < 500) { } var ult = fin.Mision();
+        Ok(fin.Misiones > ValleDatos.Misiones.Length + 80 && !double.IsInfinity(rica.Monedas) && !double.IsInfinity(ult.Premio) && !double.IsInfinity(ult.Meta) && ult.Texto.Length < 40, "misiones sin fin: " + fin.Misiones + " cobradas");
+        var sig = new ValleNucleo(new Cartera()); sig.Carga(new ValleGuardado { mis = ValleDatos.Misiones.Length });
+        Ok(sig.Mision().Meta == 2000 && sig.Mision().Premio == 1200 && !sig.Mision().Hecha, "la primera misión sin fin: " + sig.Mision().Texto);
+        var malo = new ValleNucleo(new Cartera()); malo.Carga(new ValleGuardado { mis = -9 }); Ok(malo.Misiones == 0, "guardado roto en misiones");
     }
 
     // Una partida jugada por un robot, para medir el ritmo. Debe dar lo mismo que la versión web.

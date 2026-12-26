@@ -54,7 +54,7 @@ class ValleVista {
   // ---------- interfaz ----------
   dom() {
     const h = this.hud = document.createElement('div'); h.id = 'vhud'; h.className = 'oculto';
-    h.innerHTML = '<div class="vc" id="vmoch"><i class="vi ov"></i><span><small>Mochila</small><b></b></span><u><s></s></u></div><div class="vc" id="valm"><i class="vi al"></i><span><small>Almacén</small><b></b></span></div><div class="vc" id="vfib"><i class="vi fi"></i><span><small>Fibra mágica</small><b></b></span></div><div class="vc" id="vmon"><i class="vi mo"></i><span><small>Monedas</small><b></b></span></div><p id="vpista"></p>';
+    h.innerHTML = '<div class="vc" id="vmoch"><i class="vi ov"></i><span><small>Mochila</small><b></b></span><u><s></s></u></div><div class="vc" id="valm"><i class="vi al"></i><span><small>Almacén</small><b></b></span></div><div class="vc" id="vfib"><i class="vi fi"></i><span><small>Fibra mágica</small><b></b></span></div><div class="vc" id="vmon"><i class="vi mo"></i><span><small>Monedas</small><b></b></span></div><button id="vmis"><span></span><b></b><u><s></s></u></button><p id="vpista"></p>';
     const t = this.tienda = document.createElement('div'); t.id = 'vti'; t.className = 'oculto'; t.setAttribute('role', 'dialog'); t.setAttribute('aria-label', 'Tienda del valle');
     t.innerHTML = '<div><h2>Tienda del valle</h2><p id="vtm"></p><div id="vtl"></div><button id="vtx">Cerrar</button></div>'; document.body.append(h, t);
     const L = t.querySelector('#vtl'); this.bot = {};
@@ -62,7 +62,7 @@ class ValleVista {
     t.querySelector('#vtx').onclick = () => this.cierraTienda(); t.addEventListener('pointerdown', e => { if (e.target === t) this.cierraTienda(); });
     const f = this.vfu = document.createElement('div'); f.id = 'vfu'; f.className = 'oculto'; f.setAttribute('role', 'dialog'); f.setAttribute('aria-label', 'Mientras no estabas');
     f.innerHTML = '<div><h2>Mientras no estabas</h2><p id="vft"></p><div id="vfl"></div><button id="vfx" class="boton">¡Qué bien!</button></div>'; document.body.append(f); f.querySelector('#vfx').onclick = () => f.classList.add('oculto');
-    this.q = id => h.querySelector('#' + id);
+    this.q = id => h.querySelector('#' + id); this.q('vmis').onclick = () => { if (!this.n.cobra()) this.api.Son.toc(0.25); };
   }
   efecto(k, n) { const d = v => v.toFixed(1).replace('.', ','); return { moch: n => ValleF.capacidad(n) + ' ovillos', asp: n => d(ValleF.radio(n)) + ' m', patas: n => '+' + Math.round((ValleF.velocidad(n) - 1) * 100) + ' %', telar: n => d(ValleF.telar(n)) + ' fibras/s', precio: n => ValleF.precio(n) + ' monedas', ayu: n => n ? (ValleF.ayudante(n) < 100 ? d(ValleF.ayudante(n)) : ValleF.cifra(ValleF.ayudante(n))) + ' ovillos/s' : 'sin comprar' }[k](n); }
   pintaTienda() {
@@ -76,9 +76,9 @@ class ValleVista {
     const s = this.n.s, cap = this.n.cap; this.ver.mon += (s.mon - this.ver.mon) * Math.min(1, dt * 7); if (Math.abs(s.mon - this.ver.mon) < 0.5) this.ver.mon = s.mon;
     const barata = Object.keys(VALLE.MEJORAS).some(k => this.n.puede(k));
     const pista = this.n.llena ? 'Mochila llena: llévala al almacén' : s.fib >= 1 && s.moch === 0 ? 'Vende la fibra en el puesto de Venta' : barata ? 'Tienes monedas para una mejora en la Tienda' : s.tot.ov < 30 ? 'Recoge ovillos por el prado' : s.tot.ov < 80 ? 'Dale zarpazos a una madeja gigante' : '';
-    const c = [s.moch, cap, Math.floor(s.alm), Math.floor(s.fib), Math.round(this.ver.mon), pista].join('|'); if (c === this.pintado) return; this.pintado = c;
+    const mi = this.n.mision(), c = [s.moch, cap, Math.floor(s.alm), Math.floor(s.fib), Math.round(this.ver.mon), pista, s.mis, Math.floor(mi.va), mi.hecha].join('|'); if (c === this.pintado) return; this.pintado = c;
     this.q('vmoch').querySelector('b').textContent = `${ValleF.cifra(s.moch)}/${ValleF.cifra(cap)}`; this.q('vmoch').querySelector('s').style.width = Math.min(100, s.moch / cap * 100) + '%'; this.q('vmoch').classList.toggle('llena', this.n.llena);
-    this.q('valm').querySelector('b').textContent = ValleF.cifra(s.alm); this.q('vfib').querySelector('b').textContent = ValleF.cifra(s.fib); this.q('vmon').querySelector('b').textContent = ValleF.cifra(Math.round(this.ver.mon)); this.q('vpista').textContent = pista;
+    this.q('valm').querySelector('b').textContent = ValleF.cifra(s.alm); this.q('vfib').querySelector('b').textContent = ValleF.cifra(s.fib); this.q('vmon').querySelector('b').textContent = ValleF.cifra(Math.round(this.ver.mon)); this.q('vpista').textContent = pista; const vm = this.q('vmis'); vm.classList.toggle('hecha', mi.hecha); vm.querySelector('span').textContent = mi.hecha ? '¡Misión cumplida! Toca para cobrar' : mi.texto; vm.querySelector('b').textContent = mi.hecha ? '+' + ValleF.cifra(mi.premio) : `${ValleF.cifra(mi.va)}/${ValleF.cifra(mi.meta)}`; vm.querySelector('s').style.width = Math.min(100, mi.va / mi.meta * 100) + '%';
     for (let i = 0; i < this.pila.length; i++) this.pila[i].visible = s.alm > [0, 4, 12, 30, 80, 200][i];
     if (this.abierta) this.pintaTienda();
   }
@@ -113,6 +113,7 @@ class ValleVista {
       else if (e[0] === 'llena') { S.toc(0.6); this.api.aviso('¡Mochila llena!', 1.6); }
       else if (e[0] === 'descarga') { if (this.tSon <= 0) { this.tSon = 0.09; S.tono(330, 250, 0.1, 0.004, 0.06, 'triangle'); } if (n.s.moch === 0) guarda = true; }
       else if (e[0] === 'venta') { S.logro(); this.sube('vmon', '+' + ValleF.cifra(e[1])); this.api.chispa(VALLE_O.x + VALLE.VENTA.x, 1.4, VALLE_O.z + VALLE.VENTA.z - 1, 10, '#ffe596'); guarda = true; }
+      else if (e[0] === 'mision') { S.gana(); this.sube('vmon', '+' + ValleF.cifra(e[1])); guarda = true; }
       else if (e[0] === 'golpe') { const m = this.mad.find(m => m.position.x === e[1] && m.position.z === e[2]); if (m) m.userData.golpe = 1; S.pum(0.45); this.api.chispa(VALLE_O.x + e[1], 1.2, VALLE_O.z + e[2], 6, '#ffffff'); }
       else if (e[0] === 'revienta') { S.pum(0.9); this.api.palabra('¡Pof!', VALLE_O.x + e[1], 2.4, VALLE_O.z + e[2], '#ffe08a'); this.api.chispa(VALLE_O.x + e[1], 1.2, VALLE_O.z + e[2], 14, '#ffd76a'); }
     }

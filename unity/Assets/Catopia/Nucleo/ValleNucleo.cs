@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace Catopia.Nucleo
 {
-    public enum TipoEvento { Coge, Llena, Descarga, Venta, Golpe, Revienta, Madeja, MejoraComprada }
+    public enum TipoEvento { Coge, Llena, Descarga, Venta, Golpe, Revienta, Madeja, MejoraComprada, MisionCobrada }
 
     /// <summary>Algo que ha pasado en el valle, para que la parte visual lo enseñe (un sonido, unas chispas, un número que sube).</summary>
     public readonly struct EventoValle
@@ -12,6 +12,13 @@ namespace Catopia.Nucleo
         public readonly double X, Z, Valor;
         public readonly int Dato;
         public EventoValle(TipoEvento tipo, double x = 0, double z = 0, double valor = 0, int dato = 0) { Tipo = tipo; X = x; Z = z; Valor = valor; Dato = dato; }
+    }
+
+    /// <summary>La misión en curso, lista para enseñarla.</summary>
+    public readonly struct EstadoMision
+    {
+        public readonly string Texto; public readonly double Va, Meta, Premio; public readonly bool Hecha;
+        public EstadoMision(string texto, double va, double meta, double premio, bool hecha) { Texto = texto; Va = va; Meta = meta; Premio = premio; Hecha = hecha; }
     }
 
     /// <summary>Lo que el valle hizo solo mientras el juego estaba cerrado.</summary>
@@ -34,7 +41,8 @@ namespace Catopia.Nucleo
         public int moch;
         public double alm, fib;
         public int[] niv = new int[6];
-        public double totOvillos, totFibra, totMonedas, totVentas;
+        public double totOvillos, totFibra, totMonedas, totVentas, totMadejas;
+        public int mis;
     }
 
     /// <summary>
@@ -56,6 +64,9 @@ namespace Catopia.Nucleo
         public double TotalFibra { get; private set; }
         public double TotalMonedas { get; private set; }
         public double TotalVentas { get; private set; }
+        public double TotalMadejas { get; private set; }
+        /// <summary>Cuántas misiones se han cobrado ya.</summary>
+        public int Misiones { get; private set; }
         public bool Hilando { get; private set; }
         public bool Descargando { get; private set; }
 
@@ -81,7 +92,7 @@ namespace Catopia.Nucleo
         /// <summary>Deja el valle como al empezar. No toca la Cartera.</summary>
         public void Nuevo()
         {
-            Mochila = 0; Almacen = 0; Fibra = 0; TotalOvillos = TotalFibra = TotalMonedas = TotalVentas = 0;
+            Mochila = 0; Almacen = 0; Fibra = 0; TotalOvillos = TotalFibra = TotalMonedas = TotalVentas = TotalMadejas = 0; Misiones = 0;
             Array.Clear(Nivel, 0, Nivel.Length);
             Campo.Clear(); Madejas.Clear(); Sueltos.Clear(); eventos.Clear();
             restoTelar = restoCarretilla = restoDescarga = 0; avisada = false; Hilando = Descargando = false;
@@ -134,6 +145,7 @@ namespace Catopia.Nucleo
                             Color = i % 5, Queda = ValleDatos.TiempoSuelto,
                         });
                     }
+                    TotalMadejas++;
                     eventos.Add(new EventoValle(TipoEvento.Revienta, m.X, m.Z));
                 }
                 return true;
@@ -245,6 +257,43 @@ namespace Catopia.Nucleo
             return new ResumenFuera(t, ov, fib, segundos > ValleDatos.FueraMax);
         }
 
+        /// <summary>La misión en curso. Acabada la lista, siguen misiones de hilar cada vez más, sin fin.</summary>
+        public EstadoMision Mision()
+        {
+            string texto; Medida mira; double meta, premio;
+            if (Misiones < ValleDatos.Misiones.Length) { var d = ValleDatos.Misiones[Misiones]; texto = d.Texto; mira = d.Mira; meta = d.Meta; premio = d.Premio; }
+            else
+            {
+                int n = Math.Min(Misiones - ValleDatos.Misiones.Length, 90);
+                meta = 2000 * Math.Pow(3, n); premio = Math.Round(meta * 0.6, MidpointRounding.AwayFromZero);
+                texto = "Hila " + Cifras.Texto(meta) + " fibras en total"; mira = Medida.Fibra;
+            }
+            double va;
+            switch (mira)
+            {
+                case Medida.Ovillos: va = TotalOvillos; break;
+                case Medida.Ventas: va = TotalVentas; break;
+                case Medida.Madejas: va = TotalMadejas; break;
+                case Medida.Fibra: va = TotalFibra; break;
+                case Medida.Monedas: va = TotalMonedas; break;
+                case Medida.NivelMochila: va = NivelDe(Mejora.Mochila); break;
+                case Medida.NivelCarretilla: va = NivelDe(Mejora.Carretilla); break;
+                default: va = 0; foreach (int x in Nivel) va += x; break;
+            }
+            return new EstadoMision(texto, Math.Min(va, meta), meta, premio, va >= meta);
+        }
+
+        /// <summary>Cobra la misión acabada y pasa a la siguiente. El premio no cuenta como «ganado vendiendo».</summary>
+        public double Cobra()
+        {
+            var m = Mision();
+            if (!m.Hecha) return 0;
+            Cartera.Gana(m.Premio);
+            Misiones++;
+            eventos.Add(new EventoValle(TipoEvento.MisionCobrada, valor: m.Premio));
+            return m.Premio;
+        }
+
         /// <summary>Devuelve lo que ha pasado desde la última llamada y vacía la lista. Reutiliza el búfer que se le pasa.</summary>
         public void Eventos(List<EventoValle> destino)
         {
@@ -255,7 +304,7 @@ namespace Catopia.Nucleo
 
         public ValleGuardado Guarda()
         {
-            var g = new ValleGuardado { moch = Mochila, alm = Almacen, fib = Fibra, totOvillos = TotalOvillos, totFibra = TotalFibra, totMonedas = TotalMonedas, totVentas = TotalVentas };
+            var g = new ValleGuardado { moch = Mochila, alm = Almacen, fib = Fibra, totOvillos = TotalOvillos, totFibra = TotalFibra, totMonedas = TotalMonedas, totVentas = TotalVentas, totMadejas = TotalMadejas, mis = Misiones };
             Array.Copy(Nivel, g.niv, Nivel.Length);
             return g;
         }
@@ -270,6 +319,7 @@ namespace Catopia.Nucleo
             Mochila = Math.Max(0, Math.Min(d.moch, Capacidad));
             Almacen = Math.Floor(Sano(d.alm)); Fibra = Math.Floor(Sano(d.fib));
             TotalOvillos = Sano(d.totOvillos); TotalFibra = Sano(d.totFibra); TotalMonedas = Sano(d.totMonedas); TotalVentas = Sano(d.totVentas);
+            TotalMadejas = Sano(d.totMadejas); Misiones = Math.Max(0, Math.Min(d.mis, 1000000));
             return true;
         }
 

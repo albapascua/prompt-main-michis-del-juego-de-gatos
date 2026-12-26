@@ -27,6 +27,15 @@ namespace Catopia.Nucleo
         { Nombre = nombre; Descripcion = descripcion; CosteBase = costeBase; Crecimiento = crecimiento; NivelMaximo = nivelMaximo; }
     }
 
+    /// <summary>Qué número mira una misión. Todos solo crecen, así que una misión nunca retrocede.</summary>
+    public enum Medida { Ovillos, Ventas, Niveles, Madejas, Fibra, Monedas, NivelMochila, NivelCarretilla }
+
+    public sealed class DatosMision
+    {
+        public readonly string Texto; public readonly Medida Mira; public readonly double Meta, Premio;
+        public DatosMision(string texto, Medida mira, double meta, double premio) { Texto = texto; Mira = mira; Meta = meta; Premio = premio; }
+    }
+
     /// <summary>
     /// Constantes del Valle de los Ovillos. Coordenadas locales: x de -13 a 13, z de -8 a 8.
     /// Los edificios van al fondo, a la izquierda; el prado, a la derecha.
@@ -52,6 +61,23 @@ namespace Catopia.Nucleo
             new DatosMejora("Telar", "Hila fibra más deprisa", 25, 1.6, 60),
             new DatosMejora("Mercado", "Cada fibra se vende más cara", 45, 1.7, 60),
             new DatosMejora("Carretilla", "Recoge ovillos sola y los lleva al almacén", 150, 1.65, 60),
+        };
+
+        /// <summary>Misiones del valle, en cadena y sin castigo: no caducan ni se pierden.</summary>
+        public static readonly DatosMision[] Misiones =
+        {
+            new DatosMision("Recoge 20 ovillos", Medida.Ovillos, 20, 10),
+            new DatosMision("Vende fibra en el puesto", Medida.Ventas, 1, 15),
+            new DatosMision("Compra una mejora en la tienda", Medida.Niveles, 1, 20),
+            new DatosMision("Revienta una madeja gigante", Medida.Madejas, 1, 30),
+            new DatosMision("Hila 50 fibras", Medida.Fibra, 50, 50),
+            new DatosMision("Gana 300 monedas vendiendo", Medida.Monedas, 300, 80),
+            new DatosMision("Sube la mochila a nivel 3", Medida.NivelMochila, 3, 100),
+            new DatosMision("Compra la carretilla", Medida.NivelCarretilla, 1, 150),
+            new DatosMision("Hila 500 fibras", Medida.Fibra, 500, 300),
+            new DatosMision("Suma 15 niveles de mejoras", Medida.Niveles, 15, 500),
+            new DatosMision("Gana 10.000 monedas vendiendo", Medida.Monedas, 1e4, 1500),
+            new DatosMision("Sube la carretilla a nivel 5", Medida.NivelCarretilla, 5, 3000),
         };
 
         public static DatosMejora De(Mejora m) => Mejoras[(int)m];

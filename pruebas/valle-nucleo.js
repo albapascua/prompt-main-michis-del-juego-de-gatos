@@ -1,5 +1,5 @@
 // Prueba del núcleo del Valle de los Ovillos, sin navegador: node pruebas/valle-nucleo.js
-const assert = require('assert'), { VALLE, ValleF, ValleNucleo } = require('../valle.js');
+const assert = require('assert'), { VALLE, VALLE_MISIONES, ValleF, ValleNucleo } = require('../valle.js');
 let n = 0; const ok = (c, m) => { assert(c, m); n++; };
 
 // cifras
@@ -46,6 +46,16 @@ const g1 = new ValleNucleo(); g1.s.niv.ayu = 3; g1.s.niv.telar = 0; const g2 = n
 const g3 = new ValleNucleo(); g3.s.niv.ayu = 20; const g4 = new ValleNucleo(); g4.s.niv.ayu = 20; for (let i = 0; i < 300 * 30; i++) g3.paso(1 / 30, null); g4.fuera(300); ok(Math.abs(g3.s.fib - g4.s.fib) <= 2 && Math.abs(g3.s.alm - g4.s.alm) <= 4, `y también si el telar no da abasto: ${g3.s.fib}/${g3.s.alm} y ${g4.s.fib}/${g4.s.alm}`);
 const g5 = new ValleNucleo(); g5.s.niv.ayu = 1; const a5 = g5.fuera(1e12), b5 = { ...g5.s }; ok(a5.tope && a5.seg === VALLE.FUERA_MAX && a5.ov === Math.floor(0.8 * 7200), 'un año fuera cuenta como dos horas: ' + JSON.stringify(a5));
 const mon0 = g5.s.mon; ok(mon0 === 0, 'fuera no vende ni da monedas');
+// misiones
+const q = new ValleNucleo(); let mi = q.mision(); ok(mi.texto === 'Recoge 20 ovillos' && mi.va === 0 && mi.meta === 20 && !mi.hecha && q.cobra() === 0 && q.s.mis === 0, 'la primera misión y no se cobra sin acabarla');
+q.s.tot.ov = 25; mi = q.mision(); ok(mi.hecha && mi.va === 20 && q.cobra() === 10 && q.s.mon === 10 && q.s.mis === 1 && q.s.tot.mon === 0 && q.cobra() === 0, 'se cobra una sola vez y el premio va a la cartera');
+ok(q.eventos().some(e => e[0] === 'mision'), 'avisa al cobrar'); q.s.tot.ventas = 1; q.cobra(); q.s.mon = 100; q.compra('moch'); ok(q.mision().hecha && q.mision().texto.includes('mejora'), 'la misión de comprar mira los niveles');
+q.cobra(); const md = q.madejas[0]; for (let i = 0; i < 3; i++) q.golpe(md.x - 1, md.z, 1, 0); ok(q.s.tot.mad === 1 && q.mision().hecha, 'reventar una madeja cuenta');
+const qq = new ValleNucleo(); qq.carga(JSON.parse(JSON.stringify(q.guarda()))); ok(qq.s.mis === q.s.mis && qq.s.tot.mad === 1, 'las misiones se guardan'); const viejo = new ValleNucleo(); viejo.carga({ v: 1, niv: {}, tot: { ov: 500 } }); ok(viejo.s.mis === 0 && viejo.mision().hecha, 'una partida anterior a las misiones empieza por la primera, ya con lo hecho');
+// la lista entera se puede acabar, y después siguen misiones sin fin con premios finitos
+const fin = new ValleNucleo(); fin.s.mon = 0; for (const k in fin.s.niv) fin.s.niv[k] = VALLE.MEJORAS[k][4]; for (const k in fin.s.tot) fin.s.tot[k] = 1e300; let cob = 0; while (fin.cobra() > 0 && cob++ < 500); const ult = fin.mision();
+ok(fin.s.mis > VALLE_MISIONES.length + 80 && isFinite(fin.s.mon) && isFinite(ult.premio) && isFinite(ult.meta) && ult.texto.length < 40, `misiones sin fin: ${fin.s.mis} cobradas, la última «${ult.texto}»`);
+const sig = new ValleNucleo(); sig.s.mis = VALLE_MISIONES.length; ok(sig.mision().meta === 2000 && sig.mision().premio === 1200 && !sig.mision().hecha, 'la primera misión sin fin: ' + sig.mision().texto);
 // números enormes
 const big = new ValleNucleo(); big.carga({ v: 1, mon: 1e300, alm: 1e300, fib: 1e300, niv: { precio: 60, telar: 60, ayu: 60 }, tot: {} }); for (let i = 0; i < 600; i++) { big.paso(0.1, null); big.vende(); } ok(isFinite(big.s.mon) && isFinite(big.s.fib) && isFinite(big.s.alm), 'no desborda con cifras enormes');
 // todas las mejoras llegan a su tope y dejan de venderse

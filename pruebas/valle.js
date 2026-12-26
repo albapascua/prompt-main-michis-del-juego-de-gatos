@@ -21,11 +21,18 @@ const R = path.join(__dirname, '..'), C = R + '/pruebas/capturas/';
     ok(await ev(() => __obra.valle.n.s.moch === __obra.valle.n.cap), 'la mochila se llena y no pasa del tope', await ev(() => __obra.valle.n.s.moch)); await espera(2500); await foto('3llena');
     // limite del valle
     await ev(() => { __obra.te.KeyD = 1; __obra.simula(8); __obra.te.KeyD = 0; }); ok(await ev(() => __obra.gatos[0].x <= VALLE_M.x1 - 0.39), 'no se sale del valle', await ev(() => __obra.gatos[0].x.toFixed(2)));
+    // misión: recoger 20 ovillos, cobrarla tocando la ficha
+    ok((await p.textContent('#vmis span')).includes('Recoge 20 ovillos'), 'el HUD enseña la misión en curso', await p.textContent('#vmis'));
+    await p.click('#vmis'); ok(await ev(() => __obra.valle.n.s.mis === 0 && __obra.S.mon === 0), 'tocar una misión sin acabar no da nada');
     // descargar, hilar y vender
     await ev(() => { const g = __obra.gatos[0]; g.x = VALLE_O.x + VALLE.DESCARGA.x; g.z = VALLE.DESCARGA.z; __obra.simula(2); }); ok(await ev(() => __obra.valle.n.s.moch === 0), 'descarga en el almacén');
     await ev(() => __obra.simula(6)); const f = await ev(() => __obra.valle.n.s.fib); ok(f === 5, 'el telar hila la fibra', f); await espera(2000); await foto('4telar');
     await ev(() => { const g = __obra.gatos[0]; g.x = VALLE_O.x + VALLE.VENTA.x; g.z = VALLE.VENTA.z; __obra.simula(1); }); const m = await ev(() => __obra.valle.n.s.mon); ok(m === 15, 'vende al pisar el puesto', m + ' monedas');
     ok(await ev(() => __obra.S.mon) === 15 && (await p.textContent('#vmon b')) !== '', 'la venta llega a la moneda única del juego', await ev(() => __obra.S.mon)); await espera(1200); await foto('5venta');
+    await ev(() => { const g = __obra.gatos[0], n = __obra.valle.n; for (const o of n.campo) { if (n.s.tot.ov >= 20) break; g.x = VALLE_O.x + o.x; g.z = o.z; __obra.simula(0.05); } g.x = VALLE_O.x + VALLE.TIENDA.x + 3; g.z = 2; }); await espera(1500);
+    ok(await ev(() => document.querySelector('#vmis').classList.contains('hecha')), 'al llegar a 20 ovillos la misión se marca cumplida', await p.textContent('#vmis')); await foto('5bmision'); const antesM = await ev(() => __obra.S.mon);
+    await p.click('#vmis'); ok(await ev(() => __obra.valle.n.s.mis) === 1 && await ev(() => __obra.S.mon) === antesM + 10, 'al tocarla se cobra el premio y pasa a la siguiente', await p.textContent('#vmis'));
+    await ev(() => { __obra.valle.n.s.mon -= 10; __obra.valle.n.s.moch = 0; });
     // tienda
     await ev(() => { const g = __obra.gatos[0]; g.x = VALLE_O.x + VALLE.TIENDA.x; g.z = VALLE.TIENDA.z; __obra.simula(0.3); __obra.pulsa('accion'); __obra.simula(0.2); });
     ok(await ev(() => !document.querySelector('#vti').classList.contains('oculto')), 'se abre la tienda'); await espera(1500); await foto('6tienda');

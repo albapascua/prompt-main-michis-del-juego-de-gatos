@@ -53,7 +53,7 @@ Duración aproximada del contenido actual: 20 a 30 minutos de historia más el v
 | Modo con amigos | Solo funciona dentro de Claude (depende de su servicio de salas). No vale para Android ni Steam. Sin probar con los cambios recientes. |
 | Interfaz | Faltan iconos dibujados, animaciones de recompensa, mapa, ajustes, pantalla de carga y HUD de PC. |
 | Android | APK de depuración. Faltan firma, formato de tienda, icono definitivo y prueba en dispositivos reales. |
-| Valle | Sin misiones, escenario de formas básicas, equilibrio sin ajustar con jugadores. |
+| Valle | escenario de formas básicas, equilibrio sin ajustar con jugadores. |
 | Controles | Sin mando. Sin ajustes de sensibilidad. |
 | Regalos entre gatos | Programado; nunca se disparó en las pruebas. |
 

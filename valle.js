@@ -25,6 +25,15 @@ const VALLE = {
   },
 };
 
+// Misiones del valle, en cadena y sin castigo: no caducan ni se pierden. Cada una: texto, qué número mira, meta y premio en monedas.
+// Los números que miran solo crecen (totales y niveles), así que una misión nunca retrocede.
+const VALLE_MISIONES = [
+  ['Recoge 20 ovillos', 'ov', 20, 10], ['Vende fibra en el puesto', 'ventas', 1, 15], ['Compra una mejora en la tienda', 'niveles', 1, 20],
+  ['Revienta una madeja gigante', 'mad', 1, 30], ['Hila 50 fibras', 'fib', 50, 50], ['Gana 300 monedas vendiendo', 'mon', 300, 80],
+  ['Sube la mochila a nivel 3', 'moch', 3, 100], ['Compra la carretilla', 'ayu', 1, 150], ['Hila 500 fibras', 'fib', 500, 300],
+  ['Suma 15 niveles de mejoras', 'niveles', 15, 500], ['Gana 10.000 monedas vendiendo', 'mon', 1e4, 1500], ['Sube la carretilla a nivel 5', 'ayu', 5, 3000],
+];
+
 // Lo que da cada mejora según su nivel. Todo son fórmulas: no hay objetos que crezcan con la partida.
 const ValleF = {
   capacidad: n => Math.round(10 * Math.pow(1.38, n)),
@@ -48,7 +57,7 @@ class ValleNucleo {
   constructor(semilla = 7, cartera = null) { this.semilla = semilla; this.propia = !cartera; this.cartera = cartera || { mon: 0, pon(v) { this.mon = v; } }; this.nuevo(); }
   nuevo() {
     if (this.propia) this.cartera.pon(0);
-    this.s = { moch: 0, alm: 0, fib: 0, niv: { moch: 0, asp: 0, patas: 0, telar: 0, precio: 0, ayu: 0 }, tot: { ov: 0, fib: 0, mon: 0, ventas: 0 } };
+    this.s = { moch: 0, alm: 0, fib: 0, niv: { moch: 0, asp: 0, patas: 0, telar: 0, precio: 0, ayu: 0 }, tot: { ov: 0, fib: 0, mon: 0, ventas: 0, mad: 0 }, mis: 0 };
     Object.defineProperty(this.s, 'mon', { get: () => this.cartera.mon, set: v => this.cartera.pon(v) }); // las monedas no son del valle: son de todo el juego
     let r = this.semilla; const az = () => (r = (r * 16807) % 2147483647) / 2147483647, P = VALLE.PRADO;
     this.campo = []; let seguro = 0;
@@ -71,7 +80,7 @@ class ValleNucleo {
     for (const m of this.madejas) {
       if (m.vida <= 0) continue; const ax = m.x - x, az = m.z - z, d = Math.hypot(ax, az) || 1; if (d > 2.1 || (ax * dx + az * dz) / d < 0.2) continue;
       m.vida--; this.ev.push(['golpe', m.x, m.z, m.vida]);
-      if (m.vida <= 0) { m.t = VALLE.T_MADEJA; const L = VALLE.LIM; for (let i = 0; i < VALLE.SUELTA && this.sueltos.length < VALLE.MAX_SUELTOS; i++) { const a = i / VALLE.SUELTA * Math.PI * 2 + d, q = 1.1 + (i % 3) * 0.55; this.sueltos.push({ x: Math.max(L.x0 + 0.6, Math.min(L.x1 - 0.6, m.x + Math.sin(a) * q)), z: Math.max(L.z0 + 0.6, Math.min(L.z1 - 0.6, m.z + Math.cos(a) * q)), c: i % 5, t: 60 }); } this.ev.push(['revienta', m.x, m.z]); }
+      if (m.vida <= 0) { m.t = VALLE.T_MADEJA; const L = VALLE.LIM; for (let i = 0; i < VALLE.SUELTA && this.sueltos.length < VALLE.MAX_SUELTOS; i++) { const a = i / VALLE.SUELTA * Math.PI * 2 + d, q = 1.1 + (i % 3) * 0.55; this.sueltos.push({ x: Math.max(L.x0 + 0.6, Math.min(L.x1 - 0.6, m.x + Math.sin(a) * q)), z: Math.max(L.z0 + 0.6, Math.min(L.z1 - 0.6, m.z + Math.cos(a) * q)), c: i % 5, t: 60 }); } this.s.tot.mad++; this.ev.push(['revienta', m.x, m.z]); }
       return true;
     }
     return false;
@@ -108,16 +117,27 @@ class ValleNucleo {
     for (const o of this.campo) o.t = 0; for (const m of this.madejas) { m.vida = VALLE.GOLPES; m.t = 0; }
     return { seg: t, tope: real > VALLE.FUERA_MAX, ov, fib };
   }
+  // La misión en curso: { texto, va, meta, hecha, premio }. Acabada la lista, siguen misiones de hilar cada vez más, sin fin.
+  mision() {
+    const s = this.s, L = VALLE_MISIONES; let texto, k, meta, premio;
+    if (s.mis < L.length) [texto, k, meta, premio] = L[s.mis];
+    else { const n = Math.min(s.mis - L.length, 90); meta = 2000 * Math.pow(3, n); premio = Math.round(meta * 0.6); texto = `Hila ${ValleF.cifra(meta)} fibras en total`; k = 'fib'; }
+    const va = k === 'niveles' ? Object.values(s.niv).reduce((a, b) => a + b, 0) : k in s.niv ? s.niv[k] : s.tot[k];
+    return { texto, va: Math.min(va, meta), meta, hecha: va >= meta, premio };
+  }
+  // Cobra la misión acabada y pasa a la siguiente. El premio no cuenta como «ganado vendiendo».
+  cobra() { const m = this.mision(); if (!m.hecha) return 0; this.s.mon = Math.min(1e300, this.s.mon + m.premio); this.s.mis++; this.ev.push(['mision', m.premio]); return m.premio; }
   eventos() { const e = this.ev; this.ev = []; return e; }
-  guarda() { const s = this.s; return { v: VALLE.VERSION, moch: s.moch, alm: s.alm, fib: s.fib, niv: { ...s.niv }, tot: { ...s.tot } }; }
+  guarda() { const s = this.s; return { v: VALLE.VERSION, moch: s.moch, alm: s.alm, fib: s.fib, niv: { ...s.niv }, tot: { ...s.tot }, mis: s.mis }; }
   // Acepta solo números razonables: un guardado roto o de otra versión no rompe la partida.
   carga(d) {
     this.nuevo(); if (!d || typeof d !== 'object' || d.v !== VALLE.VERSION) return false; const s = this.s, n = (v, max) => typeof v === 'number' && isFinite(v) && v >= 0 ? Math.min(v, max) : 0;
     // Las partidas de cuando el valle tenía monedas propias las traen en d.mon: pasan a la cartera común.
     for (const k in s.niv) s.niv[k] = Math.floor(n(d.niv && d.niv[k], VALLE.MEJORAS[k][4]));
     s.moch = Math.floor(n(d.moch, this.cap)); s.alm = Math.floor(n(d.alm, 1e300)); s.fib = Math.floor(n(d.fib, 1e300)); const viejas = n(d.mon, 1e300); if (viejas > 0) s.mon = Math.min(1e300, s.mon + viejas); for (const k in s.tot) s.tot[k] = n(d.tot && d.tot[k], 1e300);
+    s.mis = Math.floor(n(d.mis, 1e6));
     return true;
   }
 }
 
-if (typeof module !== 'undefined') module.exports = { VALLE, ValleF, ValleNucleo };
+if (typeof module !== 'undefined') module.exports = { VALLE, VALLE_MISIONES, ValleF, ValleNucleo };
