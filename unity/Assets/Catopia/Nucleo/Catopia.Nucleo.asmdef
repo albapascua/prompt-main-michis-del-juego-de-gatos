@@ -1,0 +1,8 @@
+{
+  "name": "Catopia.Nucleo",
+  "rootNamespace": "Catopia.Nucleo",
+  "references": [],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "noEngineReferences": true
+}

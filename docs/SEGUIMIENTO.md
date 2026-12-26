@@ -2,6 +2,11 @@
 
 Documento vivo. Se actualiza al cerrar cada tarea. Última revisión: 26 de diciembre de 2026.
 
+## Decisiones tomadas (26 de diciembre de 2026)
+
+- **Motor: se pasa a Unity.** Empezada la migración por el núcleo de reglas (`unity/`). La versión web se mantiene como referencia jugable hasta que Unity la alcance.
+- **Una sola moneda para todo el juego.** Hecha en el núcleo de Unity (`Cartera`). La versión web sigue con dos; no se unifica allí salvo que se pida.
+
 ## 0. Aviso sobre el motor
 
 La hoja de ruta dice «Motor: Unity». **El proyecto real no es de Unity.** Es un juego web hecho con three.js (JavaScript), que se ejecuta en el navegador y se empaqueta para Android con un envoltorio. No existe ningún proyecto de Unity.
