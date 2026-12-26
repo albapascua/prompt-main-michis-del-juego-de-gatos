@@ -53,7 +53,7 @@ Duración aproximada del contenido actual: 20 a 30 minutos de historia más el v
 | Modo con amigos | Solo funciona dentro de Claude (depende de su servicio de salas). No vale para Android ni Steam. Sin probar con los cambios recientes. |
 | Interfaz | Faltan iconos dibujados, animaciones de recompensa, mapa, ajustes, pantalla de carga y HUD de PC. |
 | Android | APK de depuración. Faltan firma, formato de tienda, icono definitivo y prueba en dispositivos reales. |
-| Valle | Sin producción con el juego cerrado, sin misiones, escenario de formas básicas, equilibrio sin ajustar con jugadores. |
+| Valle | Sin misiones, escenario de formas básicas, equilibrio sin ajustar con jugadores. |
 | Controles | Sin mando. Sin ajustes de sensibilidad. |
 | Regalos entre gatos | Programado; nunca se disparó en las pruebas. |
 
@@ -171,7 +171,7 @@ Decisión de motor
 | 3 | Capa de plataforma: guardado, entrada, sonido | 1 | El juego no llama al navegador fuera de esa capa |
 | 4 | Versión de PC con envoltorio de escritorio, teclado, ratón y mando | 1 | Arranca en Windows con HUD de PC |
 | 5 | Economía unificada y almacén único | 2 | El valle y la historia comparten moneda; partidas antiguas cargan |
-| 6 | Producción con el juego cerrado, con tope | 2 | Resumen al volver; probado con relojes manipulados |
+| 6 | ~~Producción con el juego cerrado, con tope~~ **Hecho** | 2 | Resumen al volver; probado con relojes manipulados |
 | 7 | Núcleo de región genérico; el valle pasa a ser una región | 2 | Las pruebas del valle siguen pasando |
 | 8 | Misiones de tycoon y resto de la interfaz | 2 | Fase 2 jugable de principio a fin |
 | 9 | Segunda región y viaje | 3 | — |

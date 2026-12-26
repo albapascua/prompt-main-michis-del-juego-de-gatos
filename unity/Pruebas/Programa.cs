@@ -13,7 +13,7 @@ static class Programa
 
     static int Main()
     {
-        try { Cifra(); Reglas(); Guardado(); Grandes(); Robot(); }
+        try { Cifra(); Reglas(); Guardado(); Grandes(); JuegoCerrado(); Robot(); }
         catch (Exception e) { Console.WriteLine(e.Message); return 1; }
         Console.WriteLine(hechas + " comprobaciones · sin errores");
         return 0;
@@ -99,6 +99,29 @@ static class Programa
 
         var rico = new Cartera(); rico.Carga(1e300, 1e300); var t = new ValleNucleo(rico);
         foreach (var k in Todas) { int n = 0; while (t.Compra(k) && n++ < 999) { } Ok(t.Tope(k) && !t.Puede(k) && !double.IsInfinity(t.Coste(k)), "tope de " + k); }
+    }
+
+    static void JuegoCerrado()
+    {
+        var f = new ValleNucleo(new Cartera());
+        Ok(f.Fuera(3600) == null, "sin carretilla ni almacén, fuera no pasa nada");
+        f.Carga(new ValleGuardado { alm = 11 });
+        Ok(f.Fuera(30) == null && f.Fuera(-5) == null && f.Fuera(double.NaN) == null, "menos de un minuto o tiempos absurdos no cuentan");
+        var r = f.Fuera(600); Ok(r.HasValue && r.Value.Fibra == 5 && r.Value.Ovillos == 0 && f.Almacen == 1 && f.Fibra == 5 && !r.Value.Tope, "hila lo que había en el almacén");
+        f.Carga(new ValleGuardado { niv = new[] { 0, 0, 0, 0, 0, 1 } }); r = f.Fuera(1000);
+        Ok(r.Value.Ovillos == 800 && r.Value.Fibra == 400 && f.Almacen == 0 && f.Fibra == 400, "la carretilla trae y el telar hila: " + r.Value.Ovillos + "/" + r.Value.Fibra);
+
+        foreach (var (nivel, seg) in new[] { (3, 900), (20, 300) })
+        {
+            var a = new ValleNucleo(new Cartera()); a.Carga(new ValleGuardado { niv = new[] { 0, 0, 0, 0, 0, nivel } });
+            var b = new ValleNucleo(new Cartera()); b.Carga(new ValleGuardado { niv = new[] { 0, 0, 0, 0, 0, nivel } });
+            for (int i = 0; i < seg * 30; i++) a.Paso(1 / 30.0);
+            b.Fuera(seg);
+            Ok(Math.Abs(a.Fibra - b.Fibra) <= 2 && Math.Abs(a.Almacen - b.Almacen) <= 4, "fuera da lo mismo que jugando (carretilla " + nivel + "): " + a.Fibra + "/" + a.Almacen + " y " + b.Fibra + "/" + b.Almacen);
+        }
+        var c = new Cartera(); var g = new ValleNucleo(c); g.Carga(new ValleGuardado { niv = new[] { 0, 0, 0, 0, 0, 1 } }); r = g.Fuera(1e12);
+        Ok(r.Value.Tope && r.Value.Segundos == ValleDatos.FueraMax && r.Value.Ovillos == Math.Floor(0.8 * 7200), "un año fuera cuenta como dos horas");
+        Ok(c.Monedas == 0, "fuera no vende ni da monedas");
     }
 
     // Una partida jugada por un robot, para medir el ritmo. Debe dar lo mismo que la versión web.

@@ -36,6 +36,16 @@ for (const malo of [null, 3, 'x', {}, { v: 99 }, { v: 1 }, { v: 1, mon: -5, niv:
 const car = { mon: 7, pon(v) { this.mon = v; } }, u = new ValleNucleo(7, car); u.nuevo(); ok(car.mon === 7, 'empezar el valle no toca la cartera común');
 u.s.fib = 4; ok(u.vende() === 12 && car.mon === 19 && u.compra('moch') && car.mon === 7, 'vende y compra con la cartera común'); ok(!('mon' in JSON.parse(JSON.stringify(u.guarda()))), 'el valle ya no guarda monedas');
 u.carga({ v: 1, mon: 50, niv: {}, tot: {} }); ok(car.mon === 57, 'las monedas de una partida antigua pasan a la cartera: ' + car.mon); u.carga(JSON.parse(JSON.stringify(u.guarda()))); ok(car.mon === 57, 'y no se suman dos veces');
+// con el juego cerrado
+const f = new ValleNucleo(); ok(f.fuera(3600) === null, 'sin carretilla ni almacén, fuera no pasa nada'); f.s.alm = 11; ok(f.fuera(30) === null && f.fuera(-5) === null && f.fuera(NaN) === null && f.fuera('x') === null, 'menos de un minuto o tiempos absurdos no cuentan');
+let r = f.fuera(600); ok(r && r.fib === 5 && r.ov === 0 && f.s.alm === 1 && f.s.fib === 5 && !r.tope, 'hila lo que había en el almacén: ' + JSON.stringify(r));
+f.s.niv.ayu = 1; f.s.alm = 0; f.s.fib = 0; r = f.fuera(1000); ok(r.ov === 800 && r.fib === 400 && f.s.alm === 0 && f.s.fib === 400, 'la carretilla trae y el telar hila: ' + JSON.stringify(r));
+// lo mismo que jugándolo paso a paso (con margen de un par de unidades por los redondeos)
+const g1 = new ValleNucleo(); g1.s.niv.ayu = 3; g1.s.niv.telar = 0; const g2 = new ValleNucleo(); g2.s.niv.ayu = 3; for (let i = 0; i < 900 * 30; i++) g1.paso(1 / 30, null); g2.fuera(900); ok(Math.abs(g1.s.fib - g2.s.fib) <= 2 && Math.abs(g1.s.alm - g2.s.alm) <= 4, `fuera da lo mismo que jugando: ${g1.s.fib}/${g1.s.alm} y ${g2.s.fib}/${g2.s.alm}`);
+// el telar manda cuando es el más lento
+const g3 = new ValleNucleo(); g3.s.niv.ayu = 20; const g4 = new ValleNucleo(); g4.s.niv.ayu = 20; for (let i = 0; i < 300 * 30; i++) g3.paso(1 / 30, null); g4.fuera(300); ok(Math.abs(g3.s.fib - g4.s.fib) <= 2 && Math.abs(g3.s.alm - g4.s.alm) <= 4, `y también si el telar no da abasto: ${g3.s.fib}/${g3.s.alm} y ${g4.s.fib}/${g4.s.alm}`);
+const g5 = new ValleNucleo(); g5.s.niv.ayu = 1; const a5 = g5.fuera(1e12), b5 = { ...g5.s }; ok(a5.tope && a5.seg === VALLE.FUERA_MAX && a5.ov === Math.floor(0.8 * 7200), 'un año fuera cuenta como dos horas: ' + JSON.stringify(a5));
+const mon0 = g5.s.mon; ok(mon0 === 0, 'fuera no vende ni da monedas');
 // números enormes
 const big = new ValleNucleo(); big.carga({ v: 1, mon: 1e300, alm: 1e300, fib: 1e300, niv: { precio: 60, telar: 60, ayu: 60 }, tot: {} }); for (let i = 0; i < 600; i++) { big.paso(0.1, null); big.vende(); } ok(isFinite(big.s.mon) && isFinite(big.s.fib) && isFinite(big.s.alm), 'no desborda con cifras enormes');
 // todas las mejoras llegan a su tope y dejan de venderse

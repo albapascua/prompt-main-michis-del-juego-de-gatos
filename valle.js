@@ -13,6 +13,7 @@ const VALLE = {
   VENTA: { x: -1.2, z: -3.3, r: 1.5 },
   OVILLOS: 64, MADEJAS: [[2.5, -5], [10, -3.5], [5.5, 4.5], [11, 6]],
   POR_FIBRA: 2, GOLPES: 3, SUELTA: 8, T_OVILLO: 14, T_MADEJA: 38, MAX_SUELTOS: 48, VERSION: 1,
+  FUERA_MIN: 60, FUERA_MAX: 2 * 3600, // con el juego cerrado: no cuenta menos de un minuto ni más de dos horas
   // nombre, descripción, coste base, crecimiento, nivel máximo
   MEJORAS: {
     moch: ['Mochila', 'Caben más ovillos en cada viaje', 12, 1.55, 40],
@@ -96,6 +97,16 @@ class ValleNucleo {
     const hay = Math.floor(s.alm / VALLE.POR_FIBRA); this.hila = hay > 0 ? 1 : 0;
     if (hay > 0) { this.resto += ValleF.telar(s.niv.telar) * dt; const f = Math.min(Math.floor(this.resto), hay); if (f > 0) { this.resto -= f; s.alm -= f * VALLE.POR_FIBRA; s.fib += f; s.tot.fib += f; } } else this.resto = 0;
     if (!isFinite(s.mon)) s.mon = Number.MAX_VALUE;
+  }
+  // Lo que el valle ha hecho solo durante `seg` segundos con el juego cerrado o en segundo plano.
+  // Se calcula de una vez, sin simular: la carretilla trae ovillos y el telar hila lo que le da tiempo. No vende: eso lo hace el jugador.
+  fuera(seg) {
+    const s = this.s, real = typeof seg === 'number' && isFinite(seg) ? seg : 0; if (real < VALLE.FUERA_MIN) return null;
+    const t = Math.min(real, VALLE.FUERA_MAX), ov = Math.floor(ValleF.ayudante(s.niv.ayu) * t), fib = Math.min(Math.floor(ValleF.telar(s.niv.telar) * t), Math.floor((s.alm + ov) / VALLE.POR_FIBRA));
+    if (ov < 1 && fib < 1) return null;
+    s.alm = Math.min(1e300, s.alm + ov - fib * VALLE.POR_FIBRA); s.fib = Math.min(1e300, s.fib + fib); s.tot.ov = Math.min(1e300, s.tot.ov + ov); s.tot.fib = Math.min(1e300, s.tot.fib + fib);
+    for (const o of this.campo) o.t = 0; for (const m of this.madejas) { m.vida = VALLE.GOLPES; m.t = 0; }
+    return { seg: t, tope: real > VALLE.FUERA_MAX, ov, fib };
   }
   eventos() { const e = this.ev; this.ev = []; return e; }
   guarda() { const s = this.s; return { v: VALLE.VERSION, moch: s.moch, alm: s.alm, fib: s.fib, niv: { ...s.niv }, tot: { ...s.tot } }; }

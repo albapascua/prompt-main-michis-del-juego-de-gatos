@@ -41,6 +41,8 @@ namespace Catopia.Nucleo
 
         public const int Ovillos = 64, PorFibra = 2, Golpes = 3, Suelta = 8, MaxSueltos = 48, Version = 1;
         public const double TiempoOvillo = 14, TiempoMadeja = 38, TiempoSuelto = 60;
+        /// <summary>Con el juego cerrado no cuenta menos de un minuto ni más de dos horas.</summary>
+        public const double FueraMin = 60, FueraMax = 2 * 3600;
 
         public static readonly DatosMejora[] Mejoras =
         {

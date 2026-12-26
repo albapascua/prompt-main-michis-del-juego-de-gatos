@@ -14,6 +14,14 @@ namespace Catopia.Nucleo
         public EventoValle(TipoEvento tipo, double x = 0, double z = 0, double valor = 0, int dato = 0) { Tipo = tipo; X = x; Z = z; Valor = valor; Dato = dato; }
     }
 
+    /// <summary>Lo que el valle hizo solo mientras el juego estaba cerrado.</summary>
+    public readonly struct ResumenFuera
+    {
+        public readonly double Segundos, Ovillos, Fibra;
+        public readonly bool Tope;
+        public ResumenFuera(double segundos, double ovillos, double fibra, bool tope) { Segundos = segundos; Ovillos = ovillos; Fibra = fibra; Tope = tope; }
+    }
+
     public sealed class Ovillo { public double X, Z, Espera; public int Color; public bool Disponible => Espera <= 0; }
     public sealed class Madeja { public double X, Z, Espera; public int Vida; }
     public sealed class Suelto { public double X, Z, Queda; public int Color; }
@@ -214,6 +222,27 @@ namespace Catopia.Nucleo
                 if (f > 0) { restoTelar -= f; Almacen -= f * ValleDatos.PorFibra; Fibra = Math.Min(Cartera.Tope, Fibra + f); TotalFibra = Math.Min(Cartera.Tope, TotalFibra + f); }
             }
             else restoTelar = 0;
+        }
+
+        /// <summary>
+        /// Suma lo que el valle ha hecho solo durante ese tiempo con el juego cerrado o en segundo plano.
+        /// Se calcula de una vez, sin simular: la carretilla trae ovillos y el telar hila lo que le da tiempo.
+        /// No vende: eso lo hace el jugador. Devuelve null si no hay nada que contar.
+        /// </summary>
+        public ResumenFuera? Fuera(double segundos)
+        {
+            if (double.IsNaN(segundos) || segundos < ValleDatos.FueraMin) return null;
+            double t = Math.Min(segundos, ValleDatos.FueraMax);
+            double ov = Math.Floor(ValleDatos.RitmoCarretilla(NivelDe(Mejora.Carretilla)) * t);
+            double fib = Math.Min(Math.Floor(ValleDatos.RitmoTelar(NivelDe(Mejora.Telar)) * t), Math.Floor((Almacen + ov) / ValleDatos.PorFibra));
+            if (ov < 1 && fib < 1) return null;
+            Almacen = Math.Min(Cartera.Tope, Almacen + ov - fib * ValleDatos.PorFibra);
+            Fibra = Math.Min(Cartera.Tope, Fibra + fib);
+            TotalOvillos = Math.Min(Cartera.Tope, TotalOvillos + ov);
+            TotalFibra = Math.Min(Cartera.Tope, TotalFibra + fib);
+            foreach (var o in Campo) o.Espera = 0;
+            foreach (var m in Madejas) { m.Vida = ValleDatos.Golpes; m.Espera = 0; }
+            return new ResumenFuera(t, ov, fib, segundos > ValleDatos.FueraMax);
         }
 
         /// <summary>Devuelve lo que ha pasado desde la última llamada y vacía la lista. Reutiliza el búfer que se le pasa.</summary>

@@ -60,6 +60,8 @@ class ValleVista {
     const L = t.querySelector('#vtl'); this.bot = {};
     for (const k in VALLE.MEJORAS) { const b = document.createElement('button'); b.className = 'vm'; b.innerHTML = '<span class="vn"><b></b><small></small></span><span class="vd"></span><span class="ve"></span><span class="vp"><i class="vi mo"></i><b></b></span>'; b.onclick = () => this.compra(k); L.append(b); this.bot[k] = b; }
     t.querySelector('#vtx').onclick = () => this.cierraTienda(); t.addEventListener('pointerdown', e => { if (e.target === t) this.cierraTienda(); });
+    const f = this.vfu = document.createElement('div'); f.id = 'vfu'; f.className = 'oculto'; f.setAttribute('role', 'dialog'); f.setAttribute('aria-label', 'Mientras no estabas');
+    f.innerHTML = '<div><h2>Mientras no estabas</h2><p id="vft"></p><div id="vfl"></div><button id="vfx" class="boton">¡Qué bien!</button></div>'; document.body.append(f); f.querySelector('#vfx').onclick = () => f.classList.add('oculto');
     this.q = id => h.querySelector('#' + id);
   }
   efecto(k, n) { const d = v => v.toFixed(1).replace('.', ','); return { moch: n => ValleF.capacidad(n) + ' ovillos', asp: n => d(ValleF.radio(n)) + ' m', patas: n => '+' + Math.round((ValleF.velocidad(n) - 1) * 100) + ' %', telar: n => d(ValleF.telar(n)) + ' fibras/s', precio: n => ValleF.precio(n) + ' monedas', ayu: n => n ? (ValleF.ayudante(n) < 100 ? d(ValleF.ayudante(n)) : ValleF.cifra(ValleF.ayudante(n))) + ' ovillos/s' : 'sin comprar' }[k](n); }
@@ -98,7 +100,7 @@ class ValleVista {
     g.y = 0; this.cierraTienda(); this.muestra(si); this.api.salta(); if (si && !this.n.s.tot.ov) this.api.aviso('Valle de los Ovillos', 2.6); this.api.guarda();
   }
   muestra(si) { this.dentro = si; if (!si) for (const v of this.vuelo) { v.t = 0; v.m.visible = false; } this.hud.classList.toggle('oculto', !si); document.body.classList.toggle('envalle', si); this.pintado = ''; }
-  sal() { this.cierraTienda(); this.muestra(false); }
+  sal() { this.cierraTienda(); this.vfu.classList.add('oculto'); this.muestra(false); }
   golpe(g) { if (g.enValle) { const p = this.loc(g); this.n.golpe(p.x, p.z, Math.sin(g.dir), Math.cos(g.dir)); } }
   velocidad(g) { return g.enValle ? ValleF.velocidad(this.n.s.niv.patas) : 1; }
   paso(dt, g, activo) {
@@ -126,6 +128,13 @@ class ValleVista {
     this.rueda.rotation.z -= dt * (n.hila ? 5 : 0.2); this.fibraM.rotation.y = t * 1.4; this.fibraM.position.y = 0.9 + Math.sin(t * 2) * 0.1; this.fibraM.visible = n.s.fib >= 1;
     const p = 0.55 + Math.sin(t * 4) * 0.25; this.aroD.material.opacity = n.s.moch > 0 ? p : 0.25; this.aroV.material.opacity = n.s.fib >= 1 ? p : 0.25;
     const c = this.carro, u = c.userData; c.visible = n.s.niv.ayu > 0; if (c.visible) { const tx = u.ida ? u.dx : VALLE.DESCARGA.x + 1.4, tz = u.ida ? u.dz : VALLE.DESCARGA.z, dx = tx - u.x, dz = tz - u.z, d = Math.hypot(dx, dz), vel = 3.2 + Math.min(4, n.s.niv.ayu * 0.25); if (d < 0.2) { u.ida = !u.ida; if (u.ida) { const P = VALLE.PRADO; u.dx = P.x0 + Math.random() * (P.x1 - P.x0); u.dz = P.z0 + Math.random() * (P.z1 - P.z0); } } else { u.x += dx / d * vel * dt; u.z += dz / d * vel * dt; c.rotation.y = Math.atan2(-dz, dx); } c.position.set(u.x, Math.abs(Math.sin(t * 9)) * 0.04, u.z); c.children[3].visible = !u.ida; }
+  }
+  // Al volver al juego: suma lo que el valle hizo solo y lo cuenta en un resumen.
+  vuelve(seg) {
+    const r = this.n.fuera(seg); if (!r) return null; const m = Math.round(r.seg / 60), cuanto = m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ' ' + m % 60 + ' min' : ''}` : `${m} min`;
+    this.vfu.querySelector('#vft').textContent = `El Valle de los Ovillos ha seguido trabajando ${cuanto}${r.tope ? ' (el máximo sin ti son 2 h)' : ''}.`;
+    this.vfu.querySelector('#vfl').innerHTML = (r.ov ? `<div class="vc"><i class="vi ov"></i><span><small>La carretilla trajo</small><b>+${ValleF.cifra(r.ov)}</b></span></div>` : '') + (r.fib ? `<div class="vc"><i class="vi fi"></i><span><small>El telar hiló</small><b>+${ValleF.cifra(r.fib)}</b></span></div>` : '');
+    this.vfu.classList.remove('oculto'); this.pintado = ''; this.esc.fill(0); this.puesto = false; this.api.Son.logro(); this.api.guarda(); return r;
   }
   guarda() { return this.n.guarda(); }
   carga(d) { this.n.carga(d); this.ver.mon = this.n.s.mon; this.esc.fill(0); this.puesto = false; this.pintado = ''; this.sal(); }
