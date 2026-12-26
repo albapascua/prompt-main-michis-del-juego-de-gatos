@@ -8,7 +8,7 @@ Cada punto lleva su estado:
 - **Propuesta** — criterio del equipo de desarrollo; necesita aprobación.
 - **Abierto** — hay que decidirlo.
 
-Documentos de detalle (en `docs/` del repositorio): `MIGRACION-UNITY`, `SEGUIMIENTO`, `PLATAFORMAS`, `MONETIZACION`, `SISTEMAS-TYCOON`, `MEGAPROYECTOS`, `COLECCION-GATOS`, `OCEANO`, `COMERCIO`, `FABRICAS`, `DESTRUCCION`.
+Documentos de detalle (en `docs/` del repositorio): `MIGRACION-UNITY`, `SEGUIMIENTO`, `PLATAFORMAS`, `MONETIZACION`, `SISTEMAS-TYCOON`, `MEGAPROYECTOS`, `COLECCION-GATOS`, `OCEANO`, `COMERCIO`, `FABRICAS`, `DESTRUCCION`, `RESTAURACION`.
 
 ## 1. Identidad
 
@@ -19,6 +19,7 @@ Documentos de detalle (en `docs/` del repositorio): `MIGRACION-UNITY`, `SEGUIMIE
 | Motor definitivo: Unity. La versión web se conserva como referencia y respaldo | Confirmado |
 | Dirección artística: «Premium Stylized 3D», ni infantil en exceso ni hiperrealista | Confirmado |
 | Es un **satisfying tycoon**, no un simulador tradicional de gatos (§2) | Confirmado |
+| **Objetivo principal: restaurar un mundo destruido y abandonado.** Cada acción deja cambios visibles y permanentes. El Árbol de la Vida Felina es el símbolo de la recuperación global | Confirmado como dirección; el diseño (`RESTAURACION`) está en Propuesta |
 | Hecho con mimo; dedicado a Carbón y Trapito, que tienen su homenaje dentro del juego | Confirmado |
 | Las tres gatas del estudio —Esponjita, Octavia y Kira— son el corazón del juego | Confirmado |
 | Una sola moneda para todo el juego | Confirmado |
@@ -109,6 +110,7 @@ Historia: el Árbol de la Vida Felina tiene siete cristales; el capítulo 1 recu
 | Producción | Las máquinas trabajan solas; con el juego cerrado, hasta un tope de tiempo y con resumen al volver | Vigente (tope de 2 h: Propuesta) |
 | Construcción | Por etapas visibles, pagadas con recursos | Propuesta (`MEGAPROYECTOS`) |
 | Automatización y fábricas | Ver `FABRICAS` | Propuesta |
+| Restauración del mundo | Cinco estados por zona (destruido, limpieza, reconstrucción, restaurado, región viva); lo restaurado nunca retrocede | Propuesta (`RESTAURACION`) |
 | Destrucción, aspiración y reconstrucción | Ver `DESTRUCCION`. Solo se destruyen trastos y enredos, nunca nada vivo ni habitado | Propuesta |
 | Exploración | Las regiones se abren con la historia y con las obras | Propuesta |
 | Misiones | En cadena, sin plazo ni castigo; se cobran con un toque | Vigente |
@@ -159,3 +161,4 @@ Sistema visual «Noche de cristal» (**Confirmado**).
 5. Objetivos de rendimiento (30 en móvil, 60 en PC).
 6. Tope de producción con el juego cerrado (hoy 2 horas).
 7. Aprobar o corregir las reglas visuales marcadas como Propuesta.
+8. Tono del mundo destruido: «abandonado y sin color», no arrasado.

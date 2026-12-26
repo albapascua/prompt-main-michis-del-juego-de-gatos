@@ -185,3 +185,13 @@ Reglas de trabajo: una fase a la vez, cada tarea probada antes de la siguiente, 
 - Lo que da cada mejora crece ×1,25 por nivel (precio de venta ×1,18) y lo que cuesta crece ×1,55–1,9. Es la regla habitual del género: el coste crece más deprisa que la producción.
 - Medido con un robot que juega sin parar: a los 10 min lleva 15 K monedas; a la hora, unos 23 M y niveles 29/12/8/25/21/20 de un máximo de 40/12/8/60/60/60. Un jugador lento va a la mitad. Con las curvas anteriores el valle se acababa entero en 30 min.
 - Falta por decidir qué pasa al llegar al máximo (renacer con ventaja, zonas nuevas). Aspiradora y Patas se acaban pronto (12 y 8 niveles).
+
+## Encargos de diseño del 26 de diciembre de 2026 (tarde)
+
+Entregados como documentos, **todos pendientes de aprobación** y sin nada implementado:
+
+- `MIGRACION-UNITY.md`: auditoría de la versión web (fase A de la migración).
+- `unity/Docs/BIBLIA.md`: Biblia de diseño y técnica, versión 0.1.
+- `FABRICAS.md`, `DESTRUCCION.md`, `RESTAURACION.md`.
+
+Decisiones nuevas de la dirección: Unity pasa a ser el motor definitivo y la versión web se congela como referencia; el juego es un «satisfying tycoon»; el objetivo principal es restaurar el mundo. El creador de michi queda aparcado, sin terminar ni probar, en la rama `claude/creador-michi`.
