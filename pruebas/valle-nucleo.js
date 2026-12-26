@@ -22,7 +22,7 @@ const D = VALLE.DESCARGA; for (let i = 0; i < 120; i++) v.paso(1 / 60, { x: D.x,
 for (let i = 0; i < 600; i++) v.paso(1 / 60, null); ok(v.s.fib === 10 / VALLE.POR_FIBRA && v.s.alm === 0, 'el telar hila 2 ovillos por fibra: ' + v.s.fib);
 ok(v.vende() === 15 && v.s.mon === 15 && v.s.fib === 0 && v.vende() === 0, 'vende la fibra: ' + v.s.mon);
 // tienda
-ok(!v.puede('asp') && v.puede('moch') && v.compra('moch') && v.s.mon === 3 && v.cap === 14 && !v.compra('moch') && !v.compra('nada'), 'compra y sube la mochila');
+ok(!v.puede('asp') && v.puede('moch') && v.compra('moch') && v.s.mon === 3 && v.cap === 13 && !v.compra('moch') && !v.compra('nada'), 'compra y sube la mochila');
 // madejas
 const m = v.madejas[0]; ok(!v.golpe(m.x - 1, m.z, -1, 0), 'de espaldas no golpea'); ok(!v.golpe(m.x - 5, m.z, 1, 0), 'de lejos no golpea');
 for (let i = 0; i < 3; i++) ok(v.golpe(m.x - 1, m.z, 1, 0), 'golpe ' + i); ok(m.vida === 0 && v.sueltos.length === VALLE.SUELTA && !v.golpe(m.x - 1, m.z, 1, 0), 'la madeja revienta y suelta ovillos');
@@ -46,6 +46,10 @@ const g1 = new ValleNucleo(); g1.s.niv.ayu = 3; g1.s.niv.telar = 0; const g2 = n
 const g3 = new ValleNucleo(); g3.s.niv.ayu = 20; const g4 = new ValleNucleo(); g4.s.niv.ayu = 20; for (let i = 0; i < 300 * 30; i++) g3.paso(1 / 30, null); g4.fuera(300); ok(Math.abs(g3.s.fib - g4.s.fib) <= 2 && Math.abs(g3.s.alm - g4.s.alm) <= 4, `y también si el telar no da abasto: ${g3.s.fib}/${g3.s.alm} y ${g4.s.fib}/${g4.s.alm}`);
 const g5 = new ValleNucleo(); g5.s.niv.ayu = 1; const a5 = g5.fuera(1e12), b5 = { ...g5.s }; ok(a5.tope && a5.seg === VALLE.FUERA_MAX && a5.ov === Math.floor(0.8 * 7200), 'un año fuera cuenta como dos horas: ' + JSON.stringify(a5));
 const mon0 = g5.s.mon; ok(mon0 === 0, 'fuera no vende ni da monedas');
+// los ovillos valen más con la mochila: llenarla cuesta siempre unas 25 recogidas
+ok(ValleF.valor(0) === 1 && ValleF.valor(3) === 1 && ValleF.valor(10) === 4 && ValleF.valor(40) > 2000, 'valor del ovillo: ' + [0, 3, 5, 10, 20, 40].map(ValleF.valor));
+for (const niv of [0, 5, 10, 20, 40]) { const w = new ValleNucleo(); w.s.niv.moch = niv; w.s.niv.asp = 0; let rec = 0; for (const o of w.campo) { if (w.llena) break; w.paso(0.016, { x: o.x, z: o.z }); rec++; } ok(w.s.moch === w.cap && rec <= 30, `mochila de nivel ${niv} (${ValleF.cifra(w.cap)}) llena tras ${rec} pasadas`); }
+const pocos = new ValleNucleo(); pocos.s.niv.moch = 10; pocos.s.moch = pocos.cap - 3; pocos.paso(0.016, { x: pocos.campo[0].x, z: pocos.campo[0].z }); ok(pocos.s.moch === pocos.cap, 'el último ovillo no desborda la mochila');
 // misiones
 const q = new ValleNucleo(); let mi = q.mision(); ok(mi.texto === 'Recoge 20 ovillos' && mi.va === 0 && mi.meta === 20 && !mi.hecha && q.cobra() === 0 && q.s.mis === 0, 'la primera misión y no se cobra sin acabarla');
 q.s.tot.ov = 25; mi = q.mision(); ok(mi.hecha && mi.va === 20 && q.cobra() === 10 && q.s.mon === 10 && q.s.mis === 1 && q.s.tot.mon === 0 && q.cobra() === 0, 'se cobra una sola vez y el premio va a la cartera');

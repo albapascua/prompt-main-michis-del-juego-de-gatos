@@ -185,12 +185,12 @@ namespace Catopia.Nucleo
             if (hayJugador)
             {
                 double radio = ValleDatos.Radio(NivelDe(Mejora.Aspiradora));
-                int cap = Capacidad;
+                int cap = Capacidad, valor = ValleDatos.Valor(NivelDe(Mejora.Mochila));
                 if (Mochila < cap)
                     foreach (var o in Campo)
                     {
                         if (o.Espera > 0 || Dist(o.X, o.Z, jx, jz) > radio) continue;
-                        o.Espera = ValleDatos.TiempoOvillo; Mochila++; TotalOvillos++;
+                        o.Espera = ValleDatos.TiempoOvillo; { var q = Math.Min(valor, cap - Mochila); Mochila += q; TotalOvillos += q; }
                         eventos.Add(new EventoValle(TipoEvento.Coge, o.X, o.Z, dato: o.Color));
                         if (Mochila >= cap) break;
                     }
@@ -199,7 +199,7 @@ namespace Catopia.Nucleo
                     {
                         var o = Sueltos[i];
                         if (Dist(o.X, o.Z, jx, jz) > radio + 0.3) continue;
-                        Sueltos.RemoveAt(i); Mochila++; TotalOvillos++;
+                        Sueltos.RemoveAt(i); { var q = Math.Min(valor, cap - Mochila); Mochila += q; TotalOvillos += q; }
                         eventos.Add(new EventoValle(TipoEvento.Coge, o.X, o.Z, dato: o.Color));
                         if (Mochila >= cap) break;
                     }

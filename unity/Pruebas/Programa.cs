@@ -13,7 +13,7 @@ static class Programa
 
     static int Main()
     {
-        try { Cifra(); Reglas(); Guardado(); Grandes(); JuegoCerrado(); Misiones(); Robot(); }
+        try { Cifra(); Reglas(); Guardado(); Grandes(); JuegoCerrado(); Misiones(); Ovillos(); Robot(); }
         catch (Exception e) { Console.WriteLine(e.Message); return 1; }
         Console.WriteLine(hechas + " comprobaciones · sin errores");
         return 0;
@@ -46,7 +46,7 @@ static class Programa
         Avanza(v, 10); Ok(v.Fibra == 10.0 / ValleDatos.PorFibra && v.Almacen == 0, "el telar hila 2 ovillos por fibra: " + v.Fibra);
         Ok(v.Vende() == 15 && c.Monedas == 15 && v.Fibra == 0 && v.Vende() == 0, "vende la fibra y cobra en la cartera: " + c.Monedas);
 
-        Ok(!v.Puede(Mejora.Aspiradora) && v.Puede(Mejora.Mochila) && v.Compra(Mejora.Mochila) && c.Monedas == 3 && v.Capacidad == 14 && !v.Compra(Mejora.Mochila), "compra y sube la mochila");
+        Ok(!v.Puede(Mejora.Aspiradora) && v.Puede(Mejora.Mochila) && v.Compra(Mejora.Mochila) && c.Monedas == 3 && v.Capacidad == 13 && !v.Compra(Mejora.Mochila), "compra y sube la mochila");
 
         var m = v.Madejas[0];
         Ok(!v.Golpe(m.X - 1, m.Z, -1, 0), "de espaldas no golpea"); Ok(!v.Golpe(m.X - 5, m.Z, 1, 0), "de lejos no golpea");
@@ -122,6 +122,17 @@ static class Programa
         var c = new Cartera(); var g = new ValleNucleo(c); g.Carga(new ValleGuardado { niv = new[] { 0, 0, 0, 0, 0, 1 } }); r = g.Fuera(1e12);
         Ok(r.Value.Tope && r.Value.Segundos == ValleDatos.FueraMax && r.Value.Ovillos == Math.Floor(0.8 * 7200), "un año fuera cuenta como dos horas");
         Ok(c.Monedas == 0, "fuera no vende ni da monedas");
+    }
+
+    static void Ovillos()
+    {
+        Ok(ValleDatos.Valor(0) == 1 && ValleDatos.Valor(3) == 1 && ValleDatos.Valor(10) == 4 && ValleDatos.Valor(40) > 2000, "valor del ovillo");
+        foreach (int niv in new[] { 0, 5, 10, 20, 40 })
+        {
+            var w = new ValleNucleo(new Cartera()); w.Carga(new ValleGuardado { niv = new[] { niv, 0, 0, 0, 0, 0 } }); int rec = 0;
+            foreach (var o in w.Campo) { if (w.Llena) break; w.Paso(0.016, o.X, o.Z); rec++; }
+            Ok(w.Mochila == w.Capacidad && rec <= 30, "mochila de nivel " + niv + " llena tras " + rec + " pasadas");
+        }
     }
 
     static void Misiones()

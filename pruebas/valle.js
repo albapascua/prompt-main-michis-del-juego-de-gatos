@@ -37,7 +37,7 @@ const R = path.join(__dirname, '..'), C = R + '/pruebas/capturas/';
     await ev(() => { const g = __obra.gatos[0]; g.x = VALLE_O.x + VALLE.TIENDA.x; g.z = VALLE.TIENDA.z; __obra.simula(0.3); __obra.pulsa('accion'); __obra.simula(0.2); });
     ok(await ev(() => !document.querySelector('#vti').classList.contains('oculto')), 'se abre la tienda'); await espera(1500); await foto('6tienda');
     await p.click('.vm >> nth=1', { force: true }); ok(await ev(() => __obra.valle.n.s.niv.asp === 0 && __obra.valle.n.s.mon === 15), 'no deja comprar lo que no se puede pagar');
-    await p.click('.vm >> nth=0'); ok(await ev(() => __obra.valle.n.s.niv.moch === 1 && __obra.valle.n.s.mon === 3 && __obra.valle.n.cap === 14), 'compra la mochila y baja el dinero'); await espera(800); await foto('7comprado');
+    await p.click('.vm >> nth=0'); ok(await ev(() => __obra.valle.n.s.niv.moch === 1 && __obra.valle.n.s.mon === 3 && __obra.valle.n.cap === 13), 'compra la mochila y baja el dinero'); await espera(800); await foto('7comprado');
     await p.keyboard.press('Escape'); await espera(300); ok(await ev(() => document.querySelector('#vti').classList.contains('oculto') && __obra.gatos[0].enValle && document.querySelector('#menu').classList.contains('oculto')), 'Escape cierra la tienda sin salir del juego');
     // madeja gigante
     await ev(() => { const g = __obra.gatos[0], M = VALLE.MADEJAS[0]; g.x = VALLE_O.x + M[0] - 1.2; g.z = M[1]; g.dir = Math.PI / 2; __obra.simula(0.2); for (let i = 0; i < 3; i++) { __obra.pulsa('zarpa'); __obra.simula(0.6); } });

@@ -34,14 +34,17 @@ const VALLE_MISIONES = [
   ['Suma 15 niveles de mejoras', 'niveles', 15, 500], ['Gana 10.000 monedas vendiendo', 'mon', 1e4, 1500], ['Sube la carretilla a nivel 5', 'ayu', 5, 3000],
 ];
 
-// Lo que da cada mejora según su nivel. Todo son fórmulas: no hay objetos que crezcan con la partida.
+// Lo que da cada mejora según su nivel. Regla del género: lo que da crece más despacio (×1,18–1,25 por nivel) que lo que cuesta (×1,55–1,9),
+// para que cada nivel tarde un poco más que el anterior y el valle no se acabe en una tarde. Todo son fórmulas: no hay objetos que crezcan con la partida.
 const ValleF = {
-  capacidad: n => Math.round(10 * Math.pow(1.38, n)),
+  capacidad: n => Math.round(10 * Math.pow(1.25, n)),
+  // Cuántos ovillos cuenta cada ovillo del prado: crece con la mochila, para que llenarla cueste siempre unas 25 recogidas.
+  valor: n => Math.max(1, Math.ceil(ValleF.capacidad(n) / 25)),
   radio: n => 0.85 + 0.32 * n,
   velocidad: n => 1 + 0.06 * n,
-  telar: n => 1.2 * Math.pow(1.32, n),                 // fibras por segundo
-  precio: n => Math.round(3 * Math.pow(1.3, n)),
-  ayudante: n => n > 0 ? 0.8 * Math.pow(1.34, n - 1) : 0, // ovillos por segundo
+  telar: n => 1.2 * Math.pow(1.25, n),                 // fibras por segundo
+  precio: n => Math.round(3 * Math.pow(1.18, n)),
+  ayudante: n => n > 0 ? 0.8 * Math.pow(1.25, n - 1) : 0, // ovillos por segundo
   coste: (k, n) => Math.ceil(VALLE.MEJORAS[k][2] * Math.pow(VALLE.MEJORAS[k][3], n)),
   // 1.234 → «1234», 12.345 → «12,3 K», y sigue: M, B, T, aa, ab…
   cifra(v) {
@@ -93,9 +96,9 @@ class ValleNucleo {
     for (const m of this.madejas) if (m.vida <= 0 && (m.t -= dt) <= 0) { m.vida = VALLE.GOLPES; this.ev.push(['madeja', m.x, m.z]); }
     for (let i = this.sueltos.length - 1; i >= 0; i--) if ((this.sueltos[i].t -= dt) <= 0) this.sueltos.splice(i, 1);
     if (j) {
-      const R = ValleF.radio(s.niv.asp), cap = this.cap;
-      if (s.moch < cap) for (const o of this.campo) { if (o.t > 0 || Math.hypot(o.x - j.x, o.z - j.z) > R) continue; o.t = VALLE.T_OVILLO; s.moch++; s.tot.ov++; this.ev.push(['coge', o.x, o.z, o.c]); if (s.moch >= cap) break; }
-      if (s.moch < cap) for (let i = this.sueltos.length - 1; i >= 0; i--) { const o = this.sueltos[i]; if (Math.hypot(o.x - j.x, o.z - j.z) > R + 0.3) continue; this.sueltos.splice(i, 1); s.moch++; s.tot.ov++; this.ev.push(['coge', o.x, o.z, o.c]); if (s.moch >= cap) break; }
+      const R = ValleF.radio(s.niv.asp), cap = this.cap, val = ValleF.valor(s.niv.moch);
+      if (s.moch < cap) for (const o of this.campo) { if (o.t > 0 || Math.hypot(o.x - j.x, o.z - j.z) > R) continue; o.t = VALLE.T_OVILLO; const q = Math.min(val, cap - s.moch); s.moch += q; s.tot.ov += q; this.ev.push(['coge', o.x, o.z, o.c]); if (s.moch >= cap) break; }
+      if (s.moch < cap) for (let i = this.sueltos.length - 1; i >= 0; i--) { const o = this.sueltos[i]; if (Math.hypot(o.x - j.x, o.z - j.z) > R + 0.3) continue; this.sueltos.splice(i, 1); const q = Math.min(val, cap - s.moch); s.moch += q; s.tot.ov += q; this.ev.push(['coge', o.x, o.z, o.c]); if (s.moch >= cap) break; }
       if (s.moch >= cap && !this.avisada) { this.avisada = true; this.ev.push(['llena']); } if (s.moch < cap) this.avisada = false;
       const D = VALLE.DESCARGA; this.descarga = false;
       if (s.moch > 0 && Math.hypot(D.x - j.x, D.z - j.z) < D.r) { this.descarga = true; this.restoD += dt * Math.max(12, cap * 0.9); const n = Math.min(s.moch, Math.floor(this.restoD)); if (n > 0) { this.restoD -= n; s.moch -= n; s.alm += n; this.ev.push(['descarga', n]); } } else this.restoD = 0;

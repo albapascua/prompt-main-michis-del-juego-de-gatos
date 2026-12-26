@@ -83,14 +83,16 @@ namespace Catopia.Nucleo
         public static DatosMejora De(Mejora m) => Mejoras[(int)m];
 
         // Lo que da cada mejora según su nivel. Todo son fórmulas: no hay objetos que crezcan con la partida.
-        public static int Capacidad(int n) => (int)Math.Round(10 * Math.Pow(1.38, n), MidpointRounding.AwayFromZero);
+        public static int Capacidad(int n) => (int)Math.Round(10 * Math.Pow(1.25, n), MidpointRounding.AwayFromZero);
         public static double Radio(int n) => 0.85 + 0.32 * n;
         public static double Velocidad(int n) => 1 + 0.06 * n;
         /// <summary>Fibras por segundo.</summary>
-        public static double RitmoTelar(int n) => 1.2 * Math.Pow(1.32, n);
-        public static double Precio(int n) => Math.Round(3 * Math.Pow(1.3, n), MidpointRounding.AwayFromZero);
+        /// <summary>Cuántos ovillos cuenta cada ovillo del prado: crece con la mochila, para que llenarla cueste siempre unas 25 recogidas.</summary>
+        public static int Valor(int n) => Math.Max(1, (int)Math.Ceiling(Capacidad(n) / 25.0));
+        public static double RitmoTelar(int n) => 1.2 * Math.Pow(1.25, n);
+        public static double Precio(int n) => Math.Round(3 * Math.Pow(1.18, n), MidpointRounding.AwayFromZero);
         /// <summary>Ovillos por segundo que trae la carretilla.</summary>
-        public static double RitmoCarretilla(int n) => n > 0 ? 0.8 * Math.Pow(1.34, n - 1) : 0;
+        public static double RitmoCarretilla(int n) => n > 0 ? 0.8 * Math.Pow(1.25, n - 1) : 0;
         public static double Coste(Mejora m, int nivel) => Math.Ceiling(De(m).CosteBase * Math.Pow(De(m).Crecimiento, nivel));
     }
 }

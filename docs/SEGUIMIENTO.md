@@ -178,3 +178,10 @@ Decisión de motor
 | 10 | Megaproyectos: núcleo y Castillo | 3 | — |
 
 Reglas de trabajo: una fase a la vez, cada tarea probada antes de la siguiente, este documento actualizado al cerrar cada una, y nada que funciona se elimina sin permiso.
+
+## Ritmo del valle (ajuste del 26 de diciembre de 2026)
+
+- Cada ovillo del prado cuenta por más ovillos según el nivel de la mochila, para que llenarla cueste siempre unas 25 recogidas o menos. Antes, a partir del nivel 6 o 7 la mochila ya no se podía llenar.
+- Lo que da cada mejora crece ×1,25 por nivel (precio de venta ×1,18) y lo que cuesta crece ×1,55–1,9. Es la regla habitual del género: el coste crece más deprisa que la producción.
+- Medido con un robot que juega sin parar: a los 10 min lleva 15 K monedas; a la hora, unos 23 M y niveles 29/12/8/25/21/20 de un máximo de 40/12/8/60/60/60. Un jugador lento va a la mitad. Con las curvas anteriores el valle se acababa entero en 30 min.
+- Falta por decidir qué pasa al llegar al máximo (renacer con ventaja, zonas nuevas). Aspiradora y Patas se acaban pronto (12 y 8 niveles).
