@@ -8,7 +8,23 @@ Cada punto lleva su estado:
 - **Propuesta** — criterio del equipo de desarrollo; necesita aprobación.
 - **Abierto** — hay que decidirlo.
 
+Visión consolidada y estado real del proyecto: `docs/VISION.md`.
+
 Documentos de detalle (en `docs/` del repositorio): `MIGRACION-UNITY`, `SEGUIMIENTO`, `PLATAFORMAS`, `MONETIZACION`, `SISTEMAS-TYCOON`, `MEGAPROYECTOS`, `COLECCION-GATOS`, `OCEANO`, `COMERCIO`, `FABRICAS`, `DESTRUCCION`, `RESTAURACION`.
+
+## 0. La gran idea y los cinco pilares
+
+**Confirmado.** El mundo de Catopia está destruido, abandonado y sin vida. Kira, Octavia y Esponjita llegan para devolverle su esplendor. El fin no es conquistar ni acumular: es **recuperar un hogar para todos los animales**.
+
+1. Restauración del mundo.
+2. Bienestar animal: hogares, refugios y ecosistemas con alimento, agua, seguridad y libertad.
+3. Juego satisfactorio.
+4. Exploración e historia: qué destruyó Catopia, los cristales, el misterio del Árbol.
+5. Progresión: todo lo conseguido contribuye a recuperar el mundo.
+
+El mundo reacciona de forma permanente a lo que hace el jugador, y este puede contemplar lo conseguido.
+
+**Reglas de desarrollo (Confirmado):** Unity como motor objetivo; Android y Steam; arquitectura modular; optimización desde el principio; guardado persistente; sistemas conectados y sin duplicar; **ningún sistema gigante sin validar antes un prototipo**; antes de implementar se analiza lo existente, se propone, se divide en tareas pequeñas, se implementa por etapas, se comprueba y se informa de archivos y pruebas. Nada se da por terminado sin comprobar. Ninguna migración o reestructuración importante sin aprobación.
 
 ## 1. Identidad
 
@@ -77,7 +93,8 @@ Estado de hoy frente a esta filosofía (Vigente): el valle ya tiene ovillos que 
 | Animación natural de gato: orejas, cola y cabeza siempre vivas, incluso parado | Vigente |
 | Cada gato tiene voz propia (tono y maullido) | Vigente |
 | Personalidades escritas hoy (Kira «el mayor, y muy mimoso»; Octavia «quejica y tragona»; Esponjita «cariñoso y pesadísimo») | **Abierto**: son provisionales; las define la dirección |
-| Protagonista: el jugador personaliza su michi y va conociendo a las tres en la historia | **Abierto**: decidido de palabra, pero el encargo de migración pide «selección de personaje» entre las tres. Hay que confirmar cuál vale |
+| Protagonistas: Kira, Octavia y Esponjita llegan a Catopia | Confirmado (directiva de visión) |
+| Michi personalizado por el jugador | **Abierto**: se pidió antes de la directiva; hay que decidir si se descarta o acompaña a las tres |
 | Personajes secundarios: Miga (gatita), Candil y Flora (vecinos) | Vigente |
 | Carbón y Trapito: su homenaje no se modifica sin permiso | Confirmado |
 | Gatos coleccionables, rarezas y oficios | Propuesta (`COLECCION-GATOS`), sin aprobar |
@@ -154,7 +171,8 @@ Sistema visual «Noche de cristal» (**Confirmado**).
 
 ## 10. Decisiones que esta versión necesita
 
-1. Protagonista: michi personalizado que conoce a las tres, o elegir entre las tres.
+1. Michi personalizado: ¿se descarta o acompaña a las tres?
+9. Principios de bienestar animal y primer animal que regresa (`VISION` §6).
 2. Personalidades reales de Kira, Octavia y Esponjita.
 3. El Valle de los Ovillos: ¿dentro de Isla Central o es el Valle Florido?
 4. Identidad de las cuatro regiones que solo tienen nombre.
