@@ -19,13 +19,19 @@ Es una traducción fiel de `valle.js`. La única diferencia de diseño: las mone
 
     cd unity/Pruebas && dotnet run
 
-42 comprobaciones. La partida del robot da exactamente las mismas cifras que la versión web (`node pruebas/valle-nucleo.js`), así que las dos versiones juegan igual.
+65 comprobaciones. La partida del robot da exactamente las mismas cifras que la versión web (`node pruebas/valle-nucleo.js`), así que las dos versiones juegan igual.
 
 ## Cómo abrirlo en Unity
 
-1. Instalar Unity 6 LTS con Unity Hub, con los módulos de Android y de Windows.
-2. Crear un proyecto nuevo con la plantilla 3D (URP) **dentro de esta carpeta `unity/`**, o crear el proyecto aparte y copiar `Assets/Catopia` dentro de su carpeta `Assets`.
-3. Unity compilará el ensamblado `Catopia.Nucleo`. Si no hay errores en la consola, el núcleo está listo para usarse desde las escenas.
+La carpeta `unity/` ya tiene la estructura de carpetas acordada (`docs/MIGRACION-UNITY.md` §6), pero **todavía no se ha abierto nunca con Unity**: los ajustes del proyecto los crea el editor la primera vez.
+
+1. Instalar Unity 6 LTS con Unity Hub, con el módulo de Android.
+2. En Unity Hub: **Add → Add project from disk** y elegir esta carpeta `unity/`. Unity avisará de que no tiene versión asignada: elegir Unity 6 y aceptar.
+3. Esperar a que importe. Si la consola no enseña errores, el ensamblado `Catopia.Nucleo` ha compilado.
+4. Instalar el paquete **Universal RP** desde *Window → Package Manager* y crear su configuración (o pedírselo a la IA que trabaje en ese ordenador).
+5. Crear una escena, guardarla como `Assets/Scenes/Arranque`, añadir un objeto vacío y ponerle el componente **PruebaNucleo**. Al pulsar Play debe verse un panel con el almacén y la fibra subiendo solos.
+
+`Assets/Scripts/Arranque/PruebaNucleo.cs` es solo ese panel de prueba. Se ha comprobado que compila contra las firmas de Unity, **no** que funcione dentro del editor.
 
 La carpeta `Pruebas/` queda fuera de `Assets`, así que Unity la ignora.
 
