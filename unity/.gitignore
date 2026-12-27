@@ -1,0 +1,48 @@
+# Proyecto de Unity: carpetas que Unity genera sola y no se suben al repositorio.
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+
+# Archivos de proyecto de los editores de código (Unity los regenera).
+/.vs/
+/.vscode/
+/.idea/
+/*.csproj
+/*.sln
+/*.slnx
+/*.suo
+/*.user
+/*.userprefs
+/*.pidb
+/*.booproj
+/*.unityproj
+
+# Compilaciones y símbolos.
+*.apk
+*.aab
+*.unitypackage
+*.pdb
+*.mdb
+*.pidb.meta
+*.pdb.meta
+*.mdb.meta
+/[Aa]ssets/[Ss]treamingAssets/aa.meta
+/[Aa]ssets/[Ss]treamingAssets/aa/*
+sysinfo.txt
+crashlytics-build.properties
+
+# Licencias y claves: nunca al repositorio.
+*.ulf
+*.alf
+*.keystore
+*.jks
+
+# Pruebas del núcleo con dotnet (fuera de Assets).
+/Pruebas/bin/
+/Pruebas/obj/
