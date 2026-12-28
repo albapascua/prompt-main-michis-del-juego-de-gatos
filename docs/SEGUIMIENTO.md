@@ -195,3 +195,11 @@ Entregados como documentos, **todos pendientes de aprobación** y sin nada imple
 - `FABRICAS.md`, `DESTRUCCION.md`, `RESTAURACION.md`.
 
 Decisiones nuevas de la dirección: Unity pasa a ser el motor definitivo y la versión web se congela como referencia; el juego es un «satisfying tycoon»; el objetivo principal es restaurar el mundo. El creador de michi queda aparcado, sin terminar ni probar, en la rama `claude/creador-michi`.
+
+## Prototipo: el valle abandonado (rama `claude/valle-abandonado`, pendiente de decidir si entra)
+
+- Qué hace: el valle empieza gris y enterrado bajo un millón de pelusas. Se limpia andando, los nudos se rompen a zarpazos, se reparan el almacén y el telar con ovillos, el valle florece, se levanta el refugio con fibra y vuelven tres ovejas.
+- Archivos: `restaura.js` (reglas), `restaura3d.js` (lo que se ve), cambios en `valle.js`, `valle3d.js`, `juego.js`, `index.html`. Pruebas: `pruebas/restaura-nucleo.js` y `pruebas/restaura.js`.
+- Partidas de antes: conservan su valle restaurado; solo les queda por levantar el refugio.
+- Arreglo en `juego.js`: con una carga lenta, el primer fotograma podía traer tiempo negativo y el gato desaparecía. También ocurre en `main`.
+- Sin comprobar: teléfono real, ritmo con personas, sonido escuchado por alguien. Falta pasar las reglas a C#.

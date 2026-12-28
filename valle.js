@@ -56,8 +56,9 @@ const ValleF = {
 };
 
 class ValleNucleo {
+  // res: la restauración del valle (restaura.js), si la hay. Mientras algo está enterrado o roto, no se recoge, no se descarga o no se hila.
   // cartera: la moneda única del juego, { mon, pon(v) }. Si no se pasa una (pruebas), el valle lleva la suya.
-  constructor(semilla = 7, cartera = null) { this.semilla = semilla; this.propia = !cartera; this.cartera = cartera || { mon: 0, pon(v) { this.mon = v; } }; this.nuevo(); }
+  constructor(semilla = 7, cartera = null) { this.semilla = semilla; this.res = null; this.propia = !cartera; this.cartera = cartera || { mon: 0, pon(v) { this.mon = v; } }; this.nuevo(); }
   nuevo() {
     if (this.propia) this.cartera.pon(0);
     this.s = { moch: 0, alm: 0, fib: 0, niv: { moch: 0, asp: 0, patas: 0, telar: 0, precio: 0, ayu: 0 }, tot: { ov: 0, fib: 0, mon: 0, ventas: 0, mad: 0 }, mis: 0 };
@@ -97,23 +98,23 @@ class ValleNucleo {
     for (let i = this.sueltos.length - 1; i >= 0; i--) if ((this.sueltos[i].t -= dt) <= 0) this.sueltos.splice(i, 1);
     if (j) {
       const R = ValleF.radio(s.niv.asp), cap = this.cap, val = ValleF.valor(s.niv.moch);
-      if (s.moch < cap) for (const o of this.campo) { if (o.t > 0 || Math.hypot(o.x - j.x, o.z - j.z) > R) continue; o.t = VALLE.T_OVILLO; const q = Math.min(val, cap - s.moch); s.moch += q; s.tot.ov += q; this.ev.push(['coge', o.x, o.z, o.c]); if (s.moch >= cap) break; }
+      if (s.moch < cap) for (const o of this.campo) { if (o.t > 0 || Math.hypot(o.x - j.x, o.z - j.z) > R || this.res && !this.res.limpia(o.x, o.z)) continue; o.t = VALLE.T_OVILLO; const q = Math.min(val, cap - s.moch); s.moch += q; s.tot.ov += q; this.ev.push(['coge', o.x, o.z, o.c]); if (s.moch >= cap) break; }
       if (s.moch < cap) for (let i = this.sueltos.length - 1; i >= 0; i--) { const o = this.sueltos[i]; if (Math.hypot(o.x - j.x, o.z - j.z) > R + 0.3) continue; this.sueltos.splice(i, 1); const q = Math.min(val, cap - s.moch); s.moch += q; s.tot.ov += q; this.ev.push(['coge', o.x, o.z, o.c]); if (s.moch >= cap) break; }
       if (s.moch >= cap && !this.avisada) { this.avisada = true; this.ev.push(['llena']); } if (s.moch < cap) this.avisada = false;
       const D = VALLE.DESCARGA; this.descarga = false;
-      if (s.moch > 0 && Math.hypot(D.x - j.x, D.z - j.z) < D.r) { this.descarga = true; this.restoD += dt * Math.max(12, cap * 0.9); const n = Math.min(s.moch, Math.floor(this.restoD)); if (n > 0) { this.restoD -= n; s.moch -= n; s.alm += n; this.ev.push(['descarga', n]); } } else this.restoD = 0;
+      if (s.moch > 0 && (!this.res || this.res.hecha('alm')) && Math.hypot(D.x - j.x, D.z - j.z) < D.r) { this.descarga = true; this.restoD += dt * Math.max(12, cap * 0.9); const n = Math.min(s.moch, Math.floor(this.restoD)); if (n > 0) { this.restoD -= n; s.moch -= n; s.alm += n; this.ev.push(['descarga', n]); } } else this.restoD = 0;
     } else this.descarga = false;
     // la carretilla trae ovillos sola; el telar convierte los del almacén en fibra
     const a = ValleF.ayudante(s.niv.ayu); if (a > 0) { this.restoA += a * dt; const n = Math.floor(this.restoA); if (n > 0) { this.restoA -= n; s.alm += n; s.tot.ov += n; } }
     // El almacén y la fibra son siempre números enteros: lo que se ve es lo que se puede vender.
-    const hay = Math.floor(s.alm / VALLE.POR_FIBRA); this.hila = hay > 0 ? 1 : 0;
+    const hay = this.res && !this.res.hecha('telar') ? 0 : Math.floor(s.alm / VALLE.POR_FIBRA); this.hila = hay > 0 ? 1 : 0;
     if (hay > 0) { this.resto += ValleF.telar(s.niv.telar) * dt; const f = Math.min(Math.floor(this.resto), hay); if (f > 0) { this.resto -= f; s.alm -= f * VALLE.POR_FIBRA; s.fib += f; s.tot.fib += f; } } else this.resto = 0;
     if (!isFinite(s.mon)) s.mon = Number.MAX_VALUE;
   }
   // Lo que el valle ha hecho solo durante `seg` segundos con el juego cerrado o en segundo plano.
   // Se calcula de una vez, sin simular: la carretilla trae ovillos y el telar hila lo que le da tiempo. No vende: eso lo hace el jugador.
   fuera(seg) {
-    const s = this.s, real = typeof seg === 'number' && isFinite(seg) ? seg : 0; if (real < VALLE.FUERA_MIN) return null;
+    const s = this.s, real = typeof seg === 'number' && isFinite(seg) ? seg : 0; if (real < VALLE.FUERA_MIN || this.res && !this.res.hecha('telar')) return null;
     const t = Math.min(real, VALLE.FUERA_MAX), ov = Math.floor(ValleF.ayudante(s.niv.ayu) * t), fib = Math.min(Math.floor(ValleF.telar(s.niv.telar) * t), Math.floor((s.alm + ov) / VALLE.POR_FIBRA));
     if (ov < 1 && fib < 1) return null;
     s.alm = Math.min(1e300, s.alm + ov - fib * VALLE.POR_FIBRA); s.fib = Math.min(1e300, s.fib + fib); s.tot.ov = Math.min(1e300, s.tot.ov + ov); s.tot.fib = Math.min(1e300, s.tot.fib + fib);
