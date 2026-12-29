@@ -4,7 +4,7 @@
 const REST = (() => {
   const V = typeof VALLE !== 'undefined' ? VALLE : require('./valle.js').VALLE;
   return {
-    V, NX: 40, NZ: 28, PELUSAS: 1e6, META: 0.9, TAPA: 1.5, DESPEJA: 2.9, GOLPES: 3, SUELTA: 4, RITMO: 9, OVILLO: 8, // celdas de pelusa que hacen un ovillo
+    V, NX: 40, NZ: 28, PELUSAS: 1e6, META: 0.9, TAPA: 1.5, DESPEJA: 2.9, GOLPES: 3, SUELTA: 4, RITMO: 9, OVILLO: 24, TURBO: 0.6, // celdas de pelusa que hacen un ovillo; cuánto crece el remolino con la racha
    
     ENREDOS: [[-10.2, 6.6], [-5.6, 1.7], [-1.6, 5.9], [4.2, 0.4], [8.7, 1.2]], // además de las cuatro madejas del prado, que también tapan
     // obras, en orden: qué piden, cuánto en total, en cuántas fases y dónde se entrega
@@ -19,7 +19,7 @@ const REST = (() => {
 
 class RestauraNucleo {
   constructor(valle) { this.n = valle; valle.res = this; this.nuevo(); }
-  nuevo() { this.c = new Uint8Array(REST.NX * REST.NZ); this.limpias = 0; this.enr = REST.ENREDOS.map(([x, z]) => ({ x, z, vida: REST.GOLPES })); this.mad = REST.V.MADEJAS.map(() => false); this.ob = { alm: 0, telar: 0, refu: 0 }; this.flor = false; this.resto = 0; this.lana = 0; this.ev = []; }
+  nuevo() { this.c = new Uint8Array(REST.NX * REST.NZ); this.limpias = 0; this.enr = REST.ENREDOS.map(([x, z]) => ({ x, z, vida: REST.GOLPES })); this.mad = REST.V.MADEJAS.map(() => false); this.ob = { alm: 0, telar: 0, refu: 0 }; this.flor = false; this.resto = 0; this.lana = 0; this.racha = 0; this.sinLimpiar = 0; this.ev = []; }
   celda(x, z) { const L = REST.V.LIM, i = Math.floor((x - L.x0) / (L.x1 - L.x0) * REST.NX), j = Math.floor((z - L.z0) / (L.z1 - L.z0) * REST.NZ); return Math.max(0, Math.min(REST.NZ - 1, j)) * REST.NX + Math.max(0, Math.min(REST.NX - 1, i)); }
   centro(k) { const L = REST.V.LIM; return { x: L.x0 + (k % REST.NX + 0.5) * (L.x1 - L.x0) / REST.NX, z: L.z0 + (Math.floor(k / REST.NX) + 0.5) * (L.z1 - L.z0) / REST.NZ }; }
   limpia(x, z) { return this.c[this.celda(x, z)] === 1; }
@@ -31,6 +31,8 @@ class RestauraNucleo {
   // Cuánto falta para el valle entero, de 0 a 1. Nunca baja.
   get total() { return (this.flor ? 0.5 : 0.5 * Math.min(1, this.parte / REST.META)) + 0.15 * Math.min(1, this.ob.alm / REST.OBRAS.alm.total) + 0.15 * Math.min(1, this.ob.telar / REST.OBRAS.telar.total) + 0.2 * Math.min(1, this.ob.refu / REST.OBRAS.refu.total); }
   // Un enredo (o una madeja del prado que aún no se ha roto nunca) no deja limpiar lo que tiene debajo.
+  // Hasta dónde aspira: la mejora de la tienda, más la racha de ir limpiando sin parar.
+  get radio() { return (ValleRadio(this.n.s.niv.asp) + 0.2) * (1 + REST.TURBO * this.racha); }
   // Celdas que aún caben en la mochila: con ella llena no se limpia.
   get cabe() { return Math.max(0, (this.n.cap - this.n.s.moch) * REST.OVILLO - this.lana); }
   // Lo aspirado se enrolla en ovillos que van a la mochila.
@@ -52,7 +54,7 @@ class RestauraNucleo {
   paso(dt, j) {
     dt = Math.max(0, Math.min(dt, 0.25)); const s = this.n.s, k = this.obra;
     REST.V.MADEJAS.forEach(([x, z], i) => { if (!this.mad[i] && this.n.madejas[i].vida <= 0) { this.mad[i] = true; this.barre(x, z, REST.DESPEJA, true); } });
-    if (j && !this.flor) { const R = ValleRadio(s.niv.asp) + 0.2, q = this.barre(j.x, j.z, R, false, this.cabe); if (q) this.enrolla(q); else if (this.cabe <= 0 && !this.limpia(j.x, j.z)) this.ev.push(['lleno']); }
+    if (j && !this.flor) { if ((this.sinLimpiar += dt) > 0.6) this.racha = Math.max(0, this.racha - dt * 0.6); const R = this.radio, q = this.barre(j.x, j.z, R, false, this.cabe); if (q) { this.sinLimpiar = 0; this.racha = Math.min(1, this.racha + q * 0.006); this.enrolla(q); } else if (this.cabe <= 0 && !this.limpia(j.x, j.z)) this.ev.push(['lleno']); }
     if (j && k) {
       const o = REST.OBRAS[k], de = o.pide === 'fibra' ? 'fib' : 'moch';
       if (Math.hypot(o.x - j.x, o.z - j.z) < o.r && s[de] >= 1) {
