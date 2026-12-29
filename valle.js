@@ -98,7 +98,7 @@ class ValleNucleo {
     for (let i = this.sueltos.length - 1; i >= 0; i--) if ((this.sueltos[i].t -= dt) <= 0) this.sueltos.splice(i, 1);
     if (j) {
       const R = ValleF.radio(s.niv.asp), cap = this.cap, val = ValleF.valor(s.niv.moch);
-      if (s.moch < cap) for (const o of this.campo) { if (o.t > 0 || Math.hypot(o.x - j.x, o.z - j.z) > R || this.res && !this.res.limpia(o.x, o.z)) continue; o.t = VALLE.T_OVILLO; const q = Math.min(val, cap - s.moch); s.moch += q; s.tot.ov += q; this.ev.push(['coge', o.x, o.z, o.c]); if (s.moch >= cap) break; }
+      if (s.moch < cap) for (const o of this.campo) { if (o.t > 0 || Math.hypot(o.x - j.x, o.z - j.z) > R || this.res && !this.res.flor) continue; /* brotan cuando el valle florece */ o.t = VALLE.T_OVILLO; const q = Math.min(val, cap - s.moch); s.moch += q; s.tot.ov += q; this.ev.push(['coge', o.x, o.z, o.c]); if (s.moch >= cap) break; }
       if (s.moch < cap) for (let i = this.sueltos.length - 1; i >= 0; i--) { const o = this.sueltos[i]; if (Math.hypot(o.x - j.x, o.z - j.z) > R + 0.3) continue; this.sueltos.splice(i, 1); const q = Math.min(val, cap - s.moch); s.moch += q; s.tot.ov += q; this.ev.push(['coge', o.x, o.z, o.c]); if (s.moch >= cap) break; }
       if (s.moch >= cap && !this.avisada) { this.avisada = true; this.ev.push(['llena']); } if (s.moch < cap) this.avisada = false;
       const D = VALLE.DESCARGA; this.descarga = false;

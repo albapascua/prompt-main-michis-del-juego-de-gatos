@@ -203,3 +203,4 @@ Decisiones nuevas de la dirección: Unity pasa a ser el motor definitivo y la ve
 - Partidas de antes: conservan su valle restaurado; solo les queda por levantar el refugio.
 - Arreglo en `juego.js`: con una carga lenta, el primer fotograma podía traer tiempo negativo y el gato desaparecía. También ocurre en `main`.
 - Sin comprobar: teléfono real, ritmo con personas, sonido escuchado por alguien. Falta pasar las reglas a C#.
+- Tras probarlo el usuario («no se nota nada» y «sigue cogiendo con la mochila llena»): cada 8 celdas limpias hacen un ovillo que va a la mochila; llena, no se limpia más. Bola de lana en el lomo que crece, «+1» con sonido que sube, flechas hacia donde vaciarla. Los ovillos del prado brotan al florecer.
