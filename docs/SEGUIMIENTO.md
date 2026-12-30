@@ -195,3 +195,14 @@ Entregados como documentos, **todos pendientes de aprobación** y sin nada imple
 - `FABRICAS.md`, `DESTRUCCION.md`, `RESTAURACION.md`.
 
 Decisiones nuevas de la dirección: Unity pasa a ser el motor definitivo y la versión web se congela como referencia; el juego es un «satisfying tycoon»; el objetivo principal es restaurar el mundo. El creador de michi queda aparcado, sin terminar ni probar, en la rama `claude/creador-michi`.
+
+## Limpia el mundo: primera prueba de excavar (30 de diciembre de 2026)
+
+Rama `claude/limpia-el-mundo`, página aparte (`mundo.html`). No toca el juego actual.
+
+- `mundo.js`: reglas sin gráficos (montaña con derrumbes, mochila, caldera, briquetas, generador, robots, mejoras, guardado). `mundo3d.js`: lo que se ve. Reutiliza `gatos.js`, `michi.js`, `piezas.js` y `sonido.js`.
+- Ciclo: patas, mochila, caldera (cacas en briquetas), Octavia compra, Kira mejora. Las briquetas también dan energía a los robots.
+- Menú y creador de michi (se guarda aparte en `catopia-michi`). Kira, Octavia y Esponjita hablan por escrito, sin voz.
+- Pruebas: `node pruebas/mundo-nucleo.js`, `node pruebas/mundo.js movil` y `node pruebas/mundo.js pc`.
+- Un robot que juega sin parar acaba la montaña en unos 8 min. Sin medir: ritmo con personas, fluidez en teléfonos reales, sonido de oído.
+- Pendiente: transporte, petróleo, más montañas y el mapa del planeta.
